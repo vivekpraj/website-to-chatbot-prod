@@ -117,7 +117,28 @@
 - Tier 2 (thumbs up/down) and Tier 3 (LLM-as-judge, golden set) not started.
 - 0.45 threshold is a guess — needs real data to calibrate.
 
-#### Eval Coverage: 0/10 → 2/10 (retrieval scoring + threshold in code, migration done, CI fixed)
+#### Eval Coverage: 0/10 → 2/10 (retrieval scoring + threshold in code, migration done, CI fixed, Render psycopg3 fixed)
+
+---
+
+### Session 3 — 2026-12-08
+
+#### What We Did
+1. Decided on `/admin/evals` as a dedicated scalable page (not patching existing admin dashboard).
+2. Read `admin.py` to understand existing endpoint patterns before adding the new evals endpoint.
+3. Added `GET /admin/evals` endpoint to `app/routers/admin.py`. Returns: per-bot summaries (avg score, low score %, total messages), worst 20 queries globally, score distribution across 4 buckets (0.0–0.3, 0.3–0.45, 0.45–0.7, 0.7–1.0).
+4. Built `frontend/app/admin/evals/page.tsx` — dedicated evals dashboard with: summary cards (total queries, global avg score, below-threshold count, bots tracked), score distribution bar chart, per-bot table with score bars + health status, worst queries table.
+
+#### Result
+- `GET /admin/evals` backend endpoint complete.
+- `/admin/evals` frontend page complete — shows summary cards, score distribution, per-bot table, worst queries table.
+- Pending deploy to Render + Vercel.
+
+#### How Short We Fell
+- Not deployed yet — no live data flowing.
+- Tier 2 (thumbs up/down) and Tier 3 (LLM-as-judge) not started.
+
+#### Eval Coverage: 2/10 → 4/10 (evals endpoint + dashboard page built)
 
 ---
 

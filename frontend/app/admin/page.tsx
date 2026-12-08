@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getToken, getUserRole } from "@/lib/auth";
 import { API_BASE_URL } from "@/lib/constants";
 import Link from "next/link";
-import { Bot, Users, MessageSquare, TrendingUp, Loader, ArrowLeft, Activity, CheckCircle, XCircle } from "lucide-react";
+import { Bot, Users, MessageSquare, TrendingUp, Loader, ArrowLeft, Activity, CheckCircle, XCircle, BarChart2 } from "lucide-react";
 
 type Stats = {
   total_users: number;
@@ -161,6 +161,25 @@ export default function AdminDashboardPage() {
               <h2 className="text-xl font-bold mb-2">Analytics</h2>
               <p className="text-sm text-gray-400">View platform usage and trends</p>
             </div>
+          </Link>
+        </div>
+
+        {/* Evals Link */}
+        <div className="mt-8">
+          <Link
+            href="/admin/evals"
+            className="flex items-center justify-between p-5 bg-gradient-to-br from-purple-900/20 to-purple-600/10 border border-purple-500/20 rounded-2xl hover:border-purple-500/50 transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-purple-500/10 rounded-xl flex items-center justify-center border border-purple-500/20 group-hover:scale-110 transition">
+                <BarChart2 className="w-5 h-5 text-purple-400" />
+              </div>
+              <div>
+                <div className="font-bold text-white">Retrieval Evals</div>
+                <div className="text-sm text-gray-400">Avg scores, threshold failures, worst queries per bot</div>
+              </div>
+            </div>
+            <span className="text-xs px-2 py-1 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/30 font-semibold">Tier 1</span>
           </Link>
         </div>
 
