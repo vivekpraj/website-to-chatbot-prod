@@ -50,13 +50,18 @@ jobs:
 
       - name: Test imports with dummy key
         env:
-          GEMINI_API_KEY: "dummy-key-for-ci-testing"
           DATABASE_URL: "postgresql://dummy:dummy@localhost/dummy"
+          QDRANT_URL: "https://dummy.qdrant.io"
+          QDRANT_API_KEY: "dummy-qdrant-key"
+          HF_API_KEY: "dummy-hf-key"
+          APIFY_API_TOKEN: "dummy-apify-token"
+          OPENROUTER_API_KEY: "dummy-openrouter-key"
+          GROQ_API_KEY: "dummy-groq-key"
+          CLOUDINARY_CLOUD_NAME: "dummy"
+          CLOUDINARY_API_KEY: "dummy"
+          CLOUDINARY_API_SECRET: "dummy"
           CI: "true"
         run: |
-          echo "Environment check:"
-          echo "GEMINI_API_KEY is set: $GEMINI_API_KEY"
-          echo "CI is set: $CI"
           python -c "from app.main import app; print('Backend imports OK')"
 
 

@@ -110,12 +110,14 @@
 - **Pending:** deploy code to Render.
 
 #### How Short We Fell
-- Tier 1 is code-complete but **not deployed** — no data flowing yet.
+- Tier 1 is code-complete, migration ran on Neon ✅
+- CI pipeline was broken — backend.yml had stale `GEMINI_API_KEY` dummy env var, missing all current service keys (OpenRouter, Groq, Qdrant, HF, Apify, Cloudinary). Fixed.
+- Render deploy failed: `ModuleNotFoundError: No module named 'psycopg'` — Neon's `DATABASE_URL` uses `postgresql+psycopg://` (psycopg3) but only `psycopg2-binary` was in requirements.txt. Fixed by adding `psycopg[binary]` to requirements.txt.
 - `/admin/evals` page not built yet — scores exist in DB but nowhere to view them.
 - Tier 2 (thumbs up/down) and Tier 3 (LLM-as-judge, golden set) not started.
 - 0.45 threshold is a guess — needs real data to calibrate.
 
-#### Eval Coverage: 0/10 → 2/10 (retrieval scoring + threshold in code, pending deploy)
+#### Eval Coverage: 0/10 → 2/10 (retrieval scoring + threshold in code, migration done, CI fixed)
 
 ---
 
