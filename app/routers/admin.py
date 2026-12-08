@@ -283,6 +283,107 @@ def get_analytics(
 
 
 # ---------------------------------------------------
+# 5) EVALS DASHBOARD DATA (ADMIN ONLY)
+# ---------------------------------------------------
+@router.get("/evals")
+def get_evals(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    ensure_super_admin(current_user)
+
+    THRESHOLD = 0.45
+
+    # Per-bot summary
+    bot_rows = (
+        db.query(
+            models.ChatLog.bot_id,
+            func.count(models.ChatLog.id).label("total_messages"),
+            func.avg(models.ChatLog.retrieval_score).label("avg_score"),
+            func.count(
+                func.nullif(
+                    (models.ChatLog.retrieval_score < THRESHOLD).cast(models.ChatLog.retrieval_score.type),
+                    0
+                )
+            ).label("low_score_count"),
+        )
+        .filter(models.ChatLog.retrieval_score.isnot(None))
+        .group_by(models.ChatLog.bot_id)
+        .all()
+    )
+
+    bot_summaries = []
+    for row in bot_rows:
+        bot = db.query(models.Bot).filter(models.Bot.id == row.bot_id).first()
+        total = row.total_messages or 0
+        low = (
+            db.query(func.count(models.ChatLog.id))
+            .filter(
+                models.ChatLog.bot_id == row.bot_id,
+                models.ChatLog.retrieval_score < THRESHOLD,
+                models.ChatLog.retrieval_score.isnot(None),
+            )
+            .scalar() or 0
+        )
+        bot_summaries.append({
+            "bot_id": bot.bot_id if bot else str(row.bot_id),
+            "bot_name": bot.bot_name if bot else None,
+            "website_url": bot.website_url if bot else None,
+            "total_messages": total,
+            "avg_retrieval_score": round(float(row.avg_score), 3) if row.avg_score else None,
+            "low_score_count": low,
+            "low_score_pct": round((low / total) * 100, 1) if total > 0 else 0,
+        })
+
+    # Worst queries globally
+    worst_queries_raw = (
+        db.query(models.ChatLog)
+        .filter(
+            models.ChatLog.retrieval_score.isnot(None),
+            models.ChatLog.retrieval_score < THRESHOLD,
+        )
+        .order_by(models.ChatLog.retrieval_score.asc())
+        .limit(20)
+        .all()
+    )
+
+    worst_queries = [
+        {
+            "user_message": log.user_message,
+            "retrieval_score": round(float(log.retrieval_score), 3),
+            "bot_id": log.bot_id,
+            "created_at": log.created_at.isoformat() if log.created_at else None,
+        }
+        for log in worst_queries_raw
+    ]
+
+    # Score distribution buckets
+    all_scores = (
+        db.query(models.ChatLog.retrieval_score)
+        .filter(models.ChatLog.retrieval_score.isnot(None))
+        .all()
+    )
+    buckets = {"0.0-0.3": 0, "0.3-0.45": 0, "0.45-0.7": 0, "0.7-1.0": 0}
+    for (score,) in all_scores:
+        s = float(score)
+        if s < 0.3:
+            buckets["0.0-0.3"] += 1
+        elif s < 0.45:
+            buckets["0.3-0.45"] += 1
+        elif s < 0.7:
+            buckets["0.45-0.7"] += 1
+        else:
+            buckets["0.7-1.0"] += 1
+
+    return {
+        "threshold": THRESHOLD,
+        "bot_summaries": bot_summaries,
+        "worst_queries": worst_queries,
+        "score_distribution": buckets,
+    }
+
+
+# ---------------------------------------------------
 # 4) DELETE BOT (ADMIN ONLY)
 # ---------------------------------------------------
 @router.delete("/bots/{bot_id}")
