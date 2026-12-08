@@ -87,7 +87,7 @@ async def chat_with_bot(
 
     # 4️⃣ Retrieve top chunks + metadata from Qdrant
     try:
-        chunks, metadatas = await retrieve_chunks(bot_id, query_vec, top_k=3)
+        chunks, metadatas, top_score = await retrieve_chunks(bot_id, query_vec, top_k=3)
     except UnexpectedResponse as e:
         if "404" in str(e):
             raise HTTPException(
@@ -100,6 +100,17 @@ async def chat_with_bot(
         logger.warning(f"No chunks retrieved from Qdrant for bot {bot_id}")
         raise HTTPException(
             status_code=500, detail="No chunks retrieved from vector database"
+        )
+
+    # 4b️⃣ Retrieval score threshold — if best chunk isn't relevant, say so
+    RETRIEVAL_THRESHOLD = 0.45
+    if top_score < RETRIEVAL_THRESHOLD:
+        logger.info(
+            f"[EVAL] Low retrieval score {top_score:.3f} for bot {bot_id} — query: '{user_input[:80]}'"
+        )
+        return schemas.ChatResponse(
+            answer="I don't have specific information about that on this website. Try rephrasing or ask something else covered on the site.",
+            source_chunks=[],
         )
 
     logger.info(f"Retrieved {len(chunks)} chunks for RAG context.")
@@ -137,7 +148,7 @@ async def chat_with_bot(
 
         # Store message log (per Q/A)
         log_entry = models.ChatLog(
-            session_id=session_id,  # we will add real sessions later
+            session_id=session_id,
             bot_id=bot.id,
             user_message=payload.message,
             bot_response=answer,
@@ -145,6 +156,7 @@ async def chat_with_bot(
                 [sc.model_dump() for sc in source_chunks]
             ),
             response_time_ms=duration_ms,
+            retrieval_score=top_score,
         )
 
         db.add(log_entry)

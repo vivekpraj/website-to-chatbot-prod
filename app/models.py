@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean, Float
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from .db import Base
@@ -90,7 +90,8 @@ class ChatLog(Base):
 
     retrieved_sources = Column(String, nullable=True)  # JSON string of sources
 
-    response_time_ms = Column(Integer, nullable=True)  # how long LLM took
+    response_time_ms = Column(Integer, nullable=True)
+    retrieval_score = Column(Float, nullable=True)   # top cosine similarity score (0.0–1.0)
 
     created_at = Column(DateTime, default=datetime.utcnow)
 

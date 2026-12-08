@@ -1,0 +1,135 @@
+# CustomBot — Evals Progress Log
+
+> **Purpose:** Running log of every eval-related step taken in this project.
+> After each session, every action is recorded: what was done, what the result was, and where we still fall short.
+> Goal: measure improvement from zero eval coverage to a production-grade eval pipeline.
+
+---
+
+## Baseline — 2026-12-08
+
+### State of Evals at Start
+
+**What we had:**
+- Raw `ChatLog` table storing every Q&A with `response_time_ms`, `retrieved_sources`, `session_id`
+- No formal eval pipeline of any kind
+- No retrieval quality measurement
+- No user feedback mechanism
+- No LLM-as-judge
+- No golden test set
+- No regression suite
+
+**What the system does (for context):**
+- Crawls website → chunks (220 words, 40-word overlap) → embeds (MiniLM 384-dim) → stores in Qdrant
+- At query time: embeds question → cosine similarity top-3 → RAG prompt → OpenRouter (Nemotron 120B) → Groq fallback (gemma2-9b-it)
+- Returns answer + source_chunks (text + page_url)
+
+**Eval coverage score: 0/10**
+
+---
+
+## Identified Eval Gaps (prioritized)
+
+| # | Gap | Severity | Status |
+|---|-----|----------|--------|
+| 1 | No retrieval score threshold — low-relevance chunks always used | 🔴 High | OPEN |
+| 2 | No user feedback (thumbs up/down) | 🔴 High | OPEN |
+| 3 | No LLM-as-judge for answer quality | 🔴 High | OPEN |
+| 4 | No golden test set / regression suite | 🔴 High | OPEN |
+| 5 | No conversation memory — stateless per message | 🟡 Medium | OPEN |
+| 6 | Dense-only vector search (no BM25 hybrid) | 🟡 Medium | OPEN |
+| 7 | Session limit bug: code checks >=5, error says "3 question limit" | 🟡 Medium | OPEN |
+
+---
+
+## Eval Roadmap — 3 Tiers
+
+### Tier 1 — Backend Only, Quick (1–2 days)
+| # | Item | What to build | Status |
+|---|------|---------------|--------|
+| 1 | **Retrieval Score Threshold** | If best chunk score < 0.45 → reply "I don't have that info" instead of hallucinating. 2 lines in `retrieve_chunks`, 3 in `chat.py` | ✅ DONE (pending deploy) |
+| 2 | **Store Retrieval Score in ChatLog** | Add `retrieval_score` column to `chat_logs`. Low-scoring queries expose chunking/crawl failures | ✅ DONE (pending migration) |
+
+### Tier 2 — User Signal (2–3 days)
+| # | Item | What to build | Status |
+|---|------|---------------|--------|
+| 3 | **Thumbs Up / Down per Answer** | New `MessageFeedback` DB table, `POST /feedback` endpoint, 👍👎 buttons in chat widget UI | OPEN |
+| 4 | **Bad Answer Rate in Admin Dashboard** | Per-bot: total messages, % thumbs down, avg retrieval score. Admin panel becomes a quality monitor | OPEN |
+
+### Tier 3 — Automated Quality (1 week)
+| # | Item | What to build | Status |
+|---|------|---------------|--------|
+| 5 | **LLM-as-Judge (Faithfulness Check)** | After answer generated, async LLM call: "is this answer faithful to the context? faithful/partial/hallucinated". Store verdict in `ChatLog` | OPEN |
+| 6 | **Golden Test Set Runner** | JSON file of known Q&A pairs per bot. Run before deploys. Track answer quality over time | OPEN |
+
+---
+
+## Session Log
+
+### Session 1 — 2026-12-08
+
+#### What We Did
+1. Built comprehensive technical documentation covering entire project architecture, all 7 external services, RAG pipeline, DB schema, API surface, auth, bot customization, session limiting, LLM fallback chain, health monitoring, eval gaps, and all improvements made.
+   - Published as HTML artifact: https://claude.ai/artifact/NRgsdAvajVeVqKRVtz2cDA
+
+2. Established this progress log as the foundation for the evals work.
+
+3. Discussed EmailJS — only used in `/contact` page, can be removed in favour of a mailto link. Decision: pending.
+
+#### Result
+- Full technical reference doc exists for the first time — useful for interviews and as a ground truth for eval work.
+- Clear picture of what needs to be built for evals.
+
+#### How Short We Fell
+- **Zero eval code written yet.** All work this session was documentation and planning.
+- No retrieval score threshold exists. The bot answers every query regardless of how irrelevant the top-3 chunks are.
+- No way to tell if the bot is getting better or worse over time.
+- No user signal whatsoever (no thumbs, no ratings).
+
+#### Eval Coverage: 0/10 → 0/10 (no code change yet)
+
+---
+
+### Session 2 — 2026-12-08
+
+#### What We Did
+1. Confirmed the 3-tier eval roadmap (6 items across Tier 1/2/3).
+2. Built all Tier 1 backend code:
+   - `app/services/vector_store.py` — `retrieve_chunks()` now returns `(chunks, metadatas, top_score)`. Qdrant was already returning scores; we were throwing them away.
+   - `app/models.py` — added `retrieval_score = Column(Float, nullable=True)` to `ChatLog`.
+   - `app/routers/chat.py` — threshold check at 0.45: if top chunk score < 0.45, bot returns "I don't have specific information about that" instead of hallucinating. Score logged to `ChatLog` on every answered query.
+   - `app/migrations/add_retrieval_score.py` — one-time migration script to ALTER the live Neon DB table.
+
+3. Decided on a dedicated `/admin/evals` page (not patching admin dashboard) for scalability.
+
+#### Result
+- Tier 1 code complete.
+- Migration ran successfully — `retrieval_score` column confirmed added to live Neon `chat_logs` table.
+- Every future chat query will now have its retrieval score stored.
+- Low-relevance queries (score < 0.45) get a clean "I don't know" instead of a hallucinated answer.
+- **Pending:** deploy code to Render.
+
+#### How Short We Fell
+- Tier 1 is code-complete but **not deployed** — no data flowing yet.
+- `/admin/evals` page not built yet — scores exist in DB but nowhere to view them.
+- Tier 2 (thumbs up/down) and Tier 3 (LLM-as-judge, golden set) not started.
+- 0.45 threshold is a guess — needs real data to calibrate.
+
+#### Eval Coverage: 0/10 → 2/10 (retrieval scoring + threshold in code, pending deploy)
+
+---
+
+<!-- TEMPLATE FOR NEXT SESSION:
+### Session N — YYYY-MM-DD
+
+#### What We Did
+-
+
+#### Result
+-
+
+#### How Short We Fell
+-
+
+#### Eval Coverage: X/10 → Y/10
+-->

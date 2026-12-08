@@ -84,29 +84,31 @@ async def retrieve_chunks(
     bot_id: str,
     query_vector: List[float],
     top_k: int = 5
-) -> Tuple[List[str], List[dict]]:
-    """Search for similar chunks"""
-    
+) -> Tuple[List[str], List[dict], float]:
+    """Search for similar chunks. Returns (chunks, metadatas, top_score)."""
+
     collection_name = get_collection_name(bot_id)
-    
-    # Use query_points instead of search
+
     search_result = await client.query_points(
         collection_name=collection_name,
         query=query_vector,
-        limit=top_k
+        limit=top_k,
+        with_payload=True,
+        with_vectors=False,
     )
-    
+
     chunks = []
     metadatas = []
-    
-    for point in search_result.points:
+    top_score = 0.0
+
+    for i, point in enumerate(search_result.points):
         chunks.append(point.payload.get("text", ""))
-        
-        # Extract metadata (everything except 'text')
         metadata = {k: v for k, v in point.payload.items() if k != "text"}
         metadatas.append(metadata)
-    
-    return chunks, metadatas
+        if i == 0:
+            top_score = float(point.score) if point.score is not None else 0.0
+
+    return chunks, metadatas, top_score
 
 async def delete_collection(bot_id: str):
     """Delete a bot's collection"""
