@@ -7,7 +7,6 @@ load_dotenv()
 
 HF_API_TOKEN = os.getenv("HF_API_TOKEN")
 HF_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-HF_URL = f"https://router.huggingface.co/hf-inference/models/{HF_MODEL}"
 
 async def embed_text(texts: List[str]) -> List[List[float]]:
     if not HF_API_TOKEN:
@@ -18,7 +17,7 @@ async def embed_text(texts: List[str]) -> List[List[float]]:
     for text in texts:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
-                f"https://router.huggingface.co/hf-inference/models/{HF_MODEL}/pipeline/feature-extraction",
+                f"https://api-inference.huggingface.co/pipeline/feature-extraction/{HF_MODEL}",
                 headers={
                     "Authorization": f"Bearer {HF_API_TOKEN}",
                     "Content-Type": "application/json"

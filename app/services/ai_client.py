@@ -14,7 +14,7 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 SITE_URL = os.getenv("SITE_URL", "https://website-to-chatbot-prod.vercel.app")
 SITE_NAME = os.getenv("SITE_NAME", "CustomBot")
 
-OPENROUTER_MODEL = "nvidia/nemotron-3-super-120b-a12b:free"
+OPENROUTER_MODEL = "meta-llama/llama-3.1-8b-instruct:free"
 GROQ_MODEL = "llama-3.1-8b-instant"
 
 
