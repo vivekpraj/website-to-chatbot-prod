@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { API_BASE_URL } from "@/lib/constants";
-import { Bot, Send, Loader, AlertCircle, Sparkles } from "lucide-react";
+import { Bot, Send, Loader, AlertCircle, Sparkles, ThumbsUp, ThumbsDown } from "lucide-react";
 import Image from "next/image";
 
 function MarkdownText({ text, color }: { text: string; color: string }) {
@@ -64,6 +64,8 @@ function MarkdownText({ text, color }: { text: string; color: string }) {
 type Message = {
   role: "user" | "assistant";
   content: string;
+  chat_log_id?: number;
+  vote?: "up" | "down";
 };
 
 type BotConfig = {
@@ -109,6 +111,23 @@ export default function ChatPage() {
   }, [botId]);
 
 
+  async function submitFeedback(msgIdx: number, vote: "up" | "down") {
+    const msg = messages[msgIdx];
+    if (!msg.chat_log_id) return;
+    setMessages((prev) =>
+      prev.map((m, i) => (i === msgIdx ? { ...m, vote } : m))
+    );
+    try {
+      await fetch(`${API_BASE_URL}/api/chat/${botId}/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_log_id: msg.chat_log_id, vote }),
+      });
+    } catch {
+      // silent — don't break chat UX for failed feedback
+    }
+  }
+
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
     if (!input.trim()) return;
@@ -147,6 +166,7 @@ export default function ChatPage() {
       const botMessage: Message = {
         role: "assistant",
         content: data.answer,
+        chat_log_id: data.chat_log_id ?? undefined,
       };
 
       setMessages((prev) => [...prev, botMessage]);
@@ -209,8 +229,8 @@ export default function ChatPage() {
           {messages.map((msg, idx) => (
             <div
               key={idx}
-              className={`flex ${
-                msg.role === "user" ? "justify-end" : "justify-start"
+              className={`flex flex-col ${
+                msg.role === "user" ? "items-end" : "items-start"
               }`}
             >
               <div
@@ -233,6 +253,26 @@ export default function ChatPage() {
               )}
                 <MarkdownText text={msg.content} color={botConfig.primary_color} />
               </div>
+              {msg.role === "assistant" && msg.chat_log_id && (
+                <div className="flex items-center gap-1 mt-1 ml-1">
+                  <button
+                    onClick={() => submitFeedback(idx, "up")}
+                    className={`p-1.5 rounded-lg transition-all ${msg.vote === "up" ? "opacity-100" : "opacity-30 hover:opacity-70"}`}
+                    style={{ color: botConfig.primary_color }}
+                    title="Good answer"
+                  >
+                    <ThumbsUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => submitFeedback(idx, "down")}
+                    className={`p-1.5 rounded-lg transition-all ${msg.vote === "down" ? "opacity-100" : "opacity-30 hover:opacity-70"}`}
+                    style={{ color: msg.vote === "down" ? "#ef4444" : botConfig.primary_color }}
+                    title="Bad answer"
+                  >
+                    <ThumbsDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           ))}
 

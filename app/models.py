@@ -96,3 +96,18 @@ class ChatLog(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     bot = relationship("Bot")
+
+# -----------------------------
+# MESSAGE FEEDBACK MODEL
+# -----------------------------
+class MessageFeedback(Base):
+    __tablename__ = "message_feedback"
+
+    id = Column(Integer, primary_key=True, index=True)
+    chat_log_id = Column(Integer, ForeignKey("chat_logs.id", ondelete="CASCADE"), nullable=False)
+    bot_id = Column(Integer, ForeignKey("bots.id", ondelete="CASCADE"), nullable=False)
+    vote = Column(String, nullable=False)  # "up" or "down"
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    chat_log = relationship("ChatLog")
+    bot = relationship("Bot")

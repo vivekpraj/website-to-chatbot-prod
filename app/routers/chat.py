@@ -138,6 +138,7 @@ async def chat_with_bot(
         )
 
     # 8️⃣ 🔹 METRICS + LOGGING BLOCK (this is the new part)
+    _chat_log_id: int | None = None
     try:
         now = datetime.utcnow()
         duration_ms = int((time.time() - start_time) * 1000)
@@ -161,7 +162,9 @@ async def chat_with_bot(
 
         db.add(log_entry)
         db.commit()
+        db.refresh(log_entry)
         db.refresh(bot)
+        _chat_log_id = log_entry.id
 
         logger.info(
             f"[METRICS] bot_id={bot.id} messages={bot.message_count}, "
@@ -177,4 +180,40 @@ async def chat_with_bot(
     return schemas.ChatResponse(
         answer=answer,
         source_chunks=source_chunks,
+        chat_log_id=_chat_log_id,
     )
+
+
+@router.post("/{bot_id}/feedback")
+async def submit_feedback(
+    bot_id: str,
+    payload: schemas.FeedbackRequest,
+    db: Session = Depends(get_db),
+):
+    if payload.vote not in ("up", "down"):
+        raise HTTPException(status_code=400, detail="vote must be 'up' or 'down'")
+
+    bot = db.query(models.Bot).filter(models.Bot.bot_id == bot_id).first()
+    if not bot:
+        raise HTTPException(status_code=404, detail="Bot not found")
+
+    log = db.query(models.ChatLog).filter(
+        models.ChatLog.id == payload.chat_log_id,
+        models.ChatLog.bot_id == bot.id,
+    ).first()
+    if not log:
+        raise HTTPException(status_code=404, detail="Message not found")
+
+    existing = db.query(models.MessageFeedback).filter(
+        models.MessageFeedback.chat_log_id == payload.chat_log_id
+    ).first()
+    if existing:
+        existing.vote = payload.vote
+    else:
+        db.add(models.MessageFeedback(
+            chat_log_id=payload.chat_log_id,
+            bot_id=bot.id,
+            vote=payload.vote,
+        ))
+    db.commit()
+    return {"detail": "feedback saved"}

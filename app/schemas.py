@@ -44,6 +44,12 @@ class SourceChunk(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     source_chunks: list[SourceChunk]
+    chat_log_id: int | None = None
+
+
+class FeedbackRequest(BaseModel):
+    chat_log_id: int
+    vote: str  # "up" or "down"
 
 
 # -----------------------------

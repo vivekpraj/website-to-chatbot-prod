@@ -47,8 +47,8 @@
 ### Tier 1 — Backend Only, Quick (1–2 days)
 | # | Item | What to build | Status |
 |---|------|---------------|--------|
-| 1 | **Retrieval Score Threshold** | If best chunk score < 0.45 → reply "I don't have that info" instead of hallucinating. 2 lines in `retrieve_chunks`, 3 in `chat.py` | ✅ DONE (pending deploy) |
-| 2 | **Store Retrieval Score in ChatLog** | Add `retrieval_score` column to `chat_logs`. Low-scoring queries expose chunking/crawl failures | ✅ DONE (pending migration) |
+| 1 | **Retrieval Score Threshold** | If best chunk score < 0.45 → reply "I don't have that info" instead of hallucinating. 2 lines in `retrieve_chunks`, 3 in `chat.py` | ✅ LIVE |
+| 2 | **Store Retrieval Score in ChatLog** | Add `retrieval_score` column to `chat_logs`. Low-scoring queries expose chunking/crawl failures | ✅ LIVE |
 
 ### Tier 2 — User Signal (2–3 days)
 | # | Item | What to build | Status |
@@ -139,6 +139,72 @@
 - Tier 2 (thumbs up/down) and Tier 3 (LLM-as-judge) not started.
 
 #### Eval Coverage: 2/10 → 4/10 (evals endpoint + dashboard page built)
+
+---
+
+### Session 4 — 2026-12-09
+
+#### What We Did
+1. Debugged why `/admin/evals` page showed 404 — `frontend/app/admin/evals/` was untracked (never committed).
+2. Debugged why the evals card wasn't visible on `/admin` — `frontend/app/admin/page.tsx` changes were also uncommitted.
+3. Debugged HTTP 404 on the evals page data — `app/routers/admin.py` with the `/admin/evals` endpoint was uncommitted.
+4. All 3 files committed and pushed — Tier 1 is now fully live.
+
+#### Result
+- `/admin/evals` page is live and accessible on Vercel.
+- Retrieval Evals card visible on admin dashboard.
+- `GET /admin/evals` endpoint live on Render.
+- **Tier 1 is fully deployed and complete.**
+
+#### How Short We Fell
+- Service health check revealed 4 degraded services: Qdrant (ConnectError), HuggingFace (402), OpenRouter (model unavailable on free), Groq (`gemma2-9b-it` decommissioned).
+- Groq model decommission is critical — fallback LLM will fail on live chat queries.
+- 0.45 threshold still unvalidated — no real data yet to confirm it's the right cutoff.
+- Tier 2 (thumbs up/down) and Tier 3 (LLM-as-judge, golden set) not started.
+
+#### Eval Coverage: 4/10 → 5/10 (Tier 1 fully live)
+
+---
+
+### Session 5 — 2026-12-09
+
+#### What We Did
+1. Fixed 500 error on `GET /admin/evals` — invalid SQLAlchemy expression was casting a boolean comparison to FLOAT, which PostgreSQL/psycopg3 rejects. Removed the broken `low_score_count` from the main aggregation query (a separate subquery already handles that count correctly).
+2. Confirmed `/admin/evals` dashboard loads successfully in production.
+
+#### Result
+- Tier 1 fully live and working end-to-end.
+- Dashboard shows zeros — expected, since no chat messages have been sent with the new scoring code deployed yet. Data will populate as users chat.
+
+#### How Short We Fell
+- No real data yet to validate the 0.45 threshold.
+- Service health shows 4 degraded services: Qdrant (ConnectError), HuggingFace (402), OpenRouter (model unavailable on free), Groq (`gemma2-9b-it` decommissioned). Groq decommission is critical — LLM fallback will fail.
+- Tier 2 and Tier 3 not started.
+
+#### Eval Coverage: 5/10 (no change — fix was correctness, not new coverage)
+
+---
+
+### Session 6 — 2026-12-09
+
+#### What We Did
+1. Built all Tier 2 backend + frontend:
+   - `app/models.py` — added `MessageFeedback` model (`message_feedback` table: `chat_log_id`, `bot_id`, `vote`, `created_at`)
+   - `app/schemas.py` — added `chat_log_id: int | None` to `ChatResponse`, added `FeedbackRequest` schema
+   - `app/routers/chat.py` — `db.refresh(log_entry)` to get id after commit, return `chat_log_id` in response, added `POST /{bot_id}/feedback` endpoint (upserts vote per message)
+   - `app/migrations/add_message_feedback.py` — migration script to create the table on Neon
+   - `frontend/app/chat/[botId]/page.tsx` — updated `Message` type with `chat_log_id` + `vote`, added `submitFeedback()` function, added 👍👎 buttons below each assistant message
+
+#### Result
+- Pending: migration run + deploy
+- After deploy: every bot answer will show 👍👎 buttons; votes stored in `message_feedback` table linked to exact `ChatLog` row
+
+#### How Short We Fell
+- `/admin/evals` not yet updated with thumbs down rate per bot (Tier 2 step 4 — pending)
+- Tier 3 (LLM-as-judge, golden set) not started
+- Groq `gemma2-9b-it` decommission still unresolved
+
+#### Eval Coverage: 5/10 → 6/10 (user feedback signal added — pending deploy)
 
 ---
 
