@@ -300,12 +300,6 @@ def get_evals(
             models.ChatLog.bot_id,
             func.count(models.ChatLog.id).label("total_messages"),
             func.avg(models.ChatLog.retrieval_score).label("avg_score"),
-            func.count(
-                func.nullif(
-                    (models.ChatLog.retrieval_score < THRESHOLD).cast(models.ChatLog.retrieval_score.type),
-                    0
-                )
-            ).label("low_score_count"),
         )
         .filter(models.ChatLog.retrieval_score.isnot(None))
         .group_by(models.ChatLog.bot_id)
