@@ -472,7 +472,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Create Bot Section */}
-        {role === "client" && (
+        {(role === "client" || role === "super_admin") && (
           <div className="mb-12">
             <div className="bg-gradient-to-br from-purple-900/20 to-orange-900/20 backdrop-blur-xl border border-white/10 rounded-3xl p-5 sm:p-8">
               <div className="flex items-center gap-3 mb-6">
