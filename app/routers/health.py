@@ -7,6 +7,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from app.db import SessionLocal
 from app.services.vector_store import client as qdrant_client
+from app.services.ai_client import OPENROUTER_MODEL, GROQ_MODEL
+from app.services.embeddings import HF_API_TOKEN, HF_MODEL
 
 router = APIRouter()
 
@@ -33,14 +35,13 @@ async def deep_health_check():
 
     # HuggingFace — embed a single string
     try:
-        hf_token = os.getenv("HF_API_TOKEN")
         async with httpx.AsyncClient(timeout=15.0) as http:
             r = await http.post(
-                "https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction",
-                headers={"Authorization": f"Bearer {hf_token}", "Content-Type": "application/json"},
+                f"https://api-inference.huggingface.co/pipeline/feature-extraction/{HF_MODEL}",
+                headers={"Authorization": f"Bearer {HF_API_TOKEN}", "Content-Type": "application/json"},
                 json={"inputs": "health check"},
             )
-        results["huggingface"] = "ok" if r.status_code == 200 else f"FAIL: {r.status_code}"
+        results["huggingface"] = "ok" if r.status_code == 200 else f"{r.status_code}"
     except Exception as e:
         results["huggingface"] = f"FAIL: {e}"
 
@@ -64,7 +65,7 @@ async def deep_health_check():
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
                 json={
-                    "model": "nvidia/nemotron-3-super-120b-a12b:free",
+                    "model": OPENROUTER_MODEL,
                     "messages": [{"role": "user", "content": "hi"}],
                     "max_tokens": 1,
                 },
@@ -81,7 +82,7 @@ async def deep_health_check():
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
                 json={
-                    "model": "gemma2-9b-it",
+                    "model": GROQ_MODEL,
                     "messages": [{"role": "user", "content": "hi"}],
                     "max_tokens": 1,
                 },
