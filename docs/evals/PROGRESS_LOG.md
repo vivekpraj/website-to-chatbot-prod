@@ -208,6 +208,29 @@
 
 ---
 
+### Session 7 — 2026-12-09
+
+#### What We Did
+1. Identified Qdrant cluster was deleted (free tier expiry) — user recreated it on cloud.qdrant.io and updated Render env vars. Qdrant now green.
+2. Diagnosed HuggingFace 402 — `router.huggingface.co/hf-inference` now requires paid plan. Fixed by switching to free endpoint `api-inference.huggingface.co`.
+3. Diagnosed OpenRouter 404 — `nvidia/nemotron-3-super-120b-a12b:free` removed from free tier. Switched to `meta-llama/llama-3.1-8b-instruct:free`.
+4. Confirmed Groq model in code is already `llama-3.1-8b-instant` (correct) — health check UI was showing stale data from before.
+5. All fixes pending push to Render.
+
+#### Result
+- Qdrant ✅ live
+- HF, OpenRouter, Groq fixes written — pending deploy
+- Note: since Qdrant cluster was recreated, all existing bots lost their vector index — need to re-crawl each bot to rebuild embeddings
+
+#### How Short We Fell
+- Bots need to be re-crawled since the Qdrant cluster was wiped
+- HF/OpenRouter/Groq fixes not live yet (not pushed)
+- Tier 2 feedback code also not pushed yet
+
+#### Eval Coverage: 6/10 (no change — infrastructure fix session)
+
+---
+
 <!-- TEMPLATE FOR NEXT SESSION:
 ### Session N — YYYY-MM-DD
 
