@@ -231,6 +231,42 @@
 
 ---
 
+### Session 8 — 2026-12-09
+
+#### What We Did
+
+1. **Dropped HuggingFace embeddings entirely — switched to OpenRouter Nemotron 3.5 Embed 1B (free)**
+
+   **Why:** HuggingFace's free inference API (`api-inference.huggingface.co`) was returning DNS resolution errors (`[Errno -5] No address associated with hostname`) from Render's servers. The HF model page showed the endpoint had been migrated to their new `InferenceClient` SDK (via `huggingface_hub` library) which now bills usage to the user's HF account — it is no longer free. Two different HF API URLs had already failed in previous sessions. Self-hosting and HF API are both dead ends.
+
+   **What we switched to:** `nvidia/nemotron-3.5-embed-1b:free` via OpenRouter's embeddings endpoint (`POST https://openrouter.ai/api/v1/embeddings`). Verified live at openrouter.ai — 100% uptime over 3 days, single NVIDIA provider, free with no credit required, 33K context window.
+
+   **Dimension change:** MiniLM was 384-dim. Nemotron 3.5 Embed outputs **2048-dim** vectors. More dimensions = more precise semantic fingerprint per chunk = better retrieval quality. `vector_store.py` already auto-detects vector size from the first embedding, so no config change needed in Qdrant.
+
+   **Files changed:**
+   - `app/services/embeddings.py` — full rewrite: removed HF API call and `HF_API_TOKEN`/`HF_MODEL` exports. Now uses `OPENROUTER_API_KEY` (already in env) and calls `openrouter.ai/api/v1/embeddings` with `{"model": "nvidia/nemotron-3.5-embed-1b:free", "input": text}`. Response parsed from OpenAI-compatible format `data[0]["embedding"]`. No new env var needed — same OpenRouter key used for LLM calls.
+   - `app/routers/health.py` — updated embedding health check: removed HuggingFace section, added `embeddings` check that hits `openrouter.ai/api/v1/embeddings` with the same model. Imports updated from `HF_API_TOKEN, HF_MODEL` → `OPENROUTER_API_KEY, EMBEDDING_MODEL`. Single source of truth preserved.
+
+2. **Consequence: all bots need re-crawling**
+   Since the vector dimension changed from 384 to 2048, all existing Qdrant collections are incompatible. Every bot must be re-crawled to rebuild its vector index with the new 2048-dim embeddings. The Qdrant cluster was already wiped (free tier deletion in Session 7), so there is no data loss — the re-crawl was already needed.
+
+#### Result
+- HuggingFace dependency fully removed from the codebase
+- Embedding service now uses the same OpenRouter API key already configured — one less service to manage
+- Health check updated — `huggingface` card replaced with `embeddings` card in the dashboard
+- All 3 services (OpenRouter LLM, OpenRouter embeddings, Qdrant) now on a consistent free-tier stack
+- **Pending:** commit + push + re-crawl all bots
+
+#### How Short We Fell
+- OpenRouter LLM model (`meta-llama/llama-3.1-8b-instruct:free`) still showing 404 — not investigated yet this session
+- Groq model (`llama-3.1-8b-instant`) decommissioned August 2026 — still unresolved
+- All bots need re-crawling before chatbot is functional
+- Tier 2 thumbs up/down not yet deployed (code exists, pending push)
+
+#### Eval Coverage: 6/10 (no change — infrastructure fix session)
+
+---
+
 <!-- TEMPLATE FOR NEXT SESSION:
 ### Session N — YYYY-MM-DD
 

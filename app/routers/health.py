@@ -8,7 +8,7 @@ from sqlalchemy import text
 from app.db import SessionLocal
 from app.services.vector_store import client as qdrant_client
 from app.services.ai_client import OPENROUTER_MODEL, GROQ_MODEL
-from app.services.embeddings import HF_API_TOKEN, HF_MODEL
+from app.services.embeddings import OPENROUTER_API_KEY, EMBEDDING_MODEL
 
 router = APIRouter()
 
@@ -33,17 +33,17 @@ async def deep_health_check():
     except Exception as e:
         results["qdrant"] = f"FAIL: {repr(e)}"
 
-    # HuggingFace — embed a single string
+    # OpenRouter Embeddings — embed a single string
     try:
         async with httpx.AsyncClient(timeout=15.0) as http:
             r = await http.post(
-                f"https://api-inference.huggingface.co/pipeline/feature-extraction/{HF_MODEL}",
-                headers={"Authorization": f"Bearer {HF_API_TOKEN}", "Content-Type": "application/json"},
-                json={"inputs": "health check"},
+                "https://openrouter.ai/api/v1/embeddings",
+                headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"},
+                json={"model": EMBEDDING_MODEL, "input": "health check"},
             )
-        results["huggingface"] = "ok" if r.status_code == 200 else f"{r.status_code}"
+        results["embeddings"] = "ok" if r.status_code == 200 else f"FAIL: {r.status_code} {r.text[:80]}"
     except Exception as e:
-        results["huggingface"] = f"FAIL: {e}"
+        results["embeddings"] = f"FAIL: {e}"
 
     # Apify — verify token via user profile endpoint
     try:
