@@ -267,6 +267,60 @@
 
 ---
 
+### Session 9 — 2026-12-09
+
+#### What We Did
+
+1. **Fixed OpenRouter LLM model — switched to `nvidia/nemotron-3-ultra-550b-a55b:free`**
+
+   **Why:** `meta-llama/llama-3.1-8b-instruct:free` was returning 404 "This model is unavailable for free." — it had been pulled from OpenRouter's free tier. Verified on openrouter.ai.
+
+   **Why Nemotron 3 Ultra specifically:** Checked OpenRouter's free models collection (updated December 2026). Nemotron 3 Ultra is ranked #1 by real usage — 4.88 trillion tokens processed in the past week. It is a 550B-parameter MoE frontier model from NVIDIA, 55B active params, 1M context window. Verified live (Playground + Providers section present, no "not currently available" banner). Chosen over `openrouter/free` (auto-router) because that routes to random models — unpredictable quality for a customer-facing chatbot. Pinning a specific strong model gives consistent answer quality. In a RAG system, the LLM's job is primarily to summarize retrieved chunks, so even a slightly weaker model works well, but stronger is always better.
+
+   **Files changed:**
+   - `app/services/ai_client.py` — `OPENROUTER_MODEL` changed from `meta-llama/llama-3.1-8b-instruct:free` → `nvidia/nemotron-3-ultra-550b-a55b:free`
+
+2. **Dropped Groq entirely — replaced with second OpenRouter free model as fallback**
+
+   **Why Groq was dropped:** Investigated Groq's models page (console.groq.com/docs/models). Every production model (`llama-3.1-8b-instant`, `llama-3.3-70b-versatile`, etc.) now shows "Enterprise / Contact Sales" — no free developer-plan access remains. Groq is no longer viable as a free fallback.
+
+   **What we replaced it with:** `nvidia/nemotron-3.5-super-vl:free` on OpenRouter — verified live (Playground + Providers active, no "not available" banner, free, 1M context, 120B MoE, released Oct 2026, 3.2T tokens/week = #2 on OpenRouter free rankings). Same API key as primary model, no new env var needed.
+
+   **Architecture after this change:**
+   - Primary: `nvidia/nemotron-3-ultra-550b-a55b:free` (550B, #1 free model)
+   - Fallback (on 429 or timeout): `nvidia/nemotron-3.5-super-vl:free` (120B, #2 free model)
+   - Both on OpenRouter, same key, same endpoint
+
+   **Why two OpenRouter models instead of `openrouter/free` auto-router:** Auto-router picks random models — unpredictable quality for a customer-facing chatbot. Pinning two specific strong models gives consistent answer quality. The fallback only triggers on rate limit or timeout, not on every request.
+
+   **Files changed:**
+   - `app/services/ai_client.py` — full refactor: removed `GROQ_API_KEY`, `GROQ_MODEL`, `_call_groq`. Added `OPENROUTER_FALLBACK_MODEL`. Refactored `_call_openrouter` to accept `model` parameter. `generate_answer` now tries primary then fallback, both on OpenRouter.
+   - `app/routers/health.py` — replaced Groq check with `openrouter_fallback` check (hits OpenRouter with `OPENROUTER_FALLBACK_MODEL`). Import updated from `GROQ_MODEL` → `OPENROUTER_FALLBACK_MODEL`.
+
+3. **Service stack after this session:**
+   - Embeddings: OpenRouter `nvidia/nemotron-3.5-embed-1b:free` ✅
+   - LLM primary: OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` ✅
+   - LLM fallback: OpenRouter `nvidia/nemotron-3.5-super-vl:free` ✅
+   - Qdrant: ✅ live
+   - Neon Postgres: ✅ live
+   - Apify: ✅ live
+   - Cloudinary: ✅ live
+
+#### Result
+- OpenRouter LLM now points to a confirmed live free model (Nemotron 3 Ultra)
+- Groq model ID corrected to best available option
+- **Pending:** commit + push all changes (embeddings.py, ai_client.py, health.py, PROGRESS_LOG)
+- **Pending:** re-crawl all bots (Qdrant wiped, vector dimensions changed 384→2048)
+
+#### How Short We Fell
+- Groq fallback likely still broken — it's Enterprise-only now, no free developer access confirmed
+- All bots still need re-crawling before chatbot is functional
+- Tier 2 thumbs up/down not yet deployed (code exists, pending push)
+
+#### Eval Coverage: 6/10 (no change — infrastructure fix session)
+
+---
+
 <!-- TEMPLATE FOR NEXT SESSION:
 ### Session N — YYYY-MM-DD
 

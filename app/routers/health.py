@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from app.db import SessionLocal
 from app.services.vector_store import client as qdrant_client
-from app.services.ai_client import OPENROUTER_MODEL, GROQ_MODEL
+from app.services.ai_client import OPENROUTER_MODEL, OPENROUTER_FALLBACK_MODEL
 from app.services.embeddings import OPENROUTER_API_KEY, EMBEDDING_MODEL
 
 router = APIRouter()
@@ -74,22 +74,22 @@ async def deep_health_check():
     except Exception as e:
         results["openrouter"] = f"FAIL: {e}"
 
-    # Groq — 1-token completion
+    # OpenRouter fallback model — 1-token completion
     try:
-        groq_key = os.getenv("GROQ_API_KEY")
+        or_key = os.getenv("OPENROUTER_API_KEY")
         async with httpx.AsyncClient(timeout=15.0) as http:
             r = await http.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
                 json={
-                    "model": GROQ_MODEL,
+                    "model": OPENROUTER_FALLBACK_MODEL,
                     "messages": [{"role": "user", "content": "hi"}],
                     "max_tokens": 1,
                 },
             )
-        results["groq"] = "ok" if r.status_code == 200 else f"FAIL: {r.status_code} {r.text[:80]}"
+        results["openrouter_fallback"] = "ok" if r.status_code == 200 else f"FAIL: {r.status_code} {r.text[:80]}"
     except Exception as e:
-        results["groq"] = f"FAIL: {e}"
+        results["openrouter_fallback"] = f"FAIL: {e}"
 
     # Cloudinary — built-in ping
     try:
