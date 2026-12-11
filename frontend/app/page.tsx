@@ -39,7 +39,7 @@ export default function LandingPage() {
         className="fixed top-0 w-full z-50"
         style={{ background: 'rgba(12,14,12,0.92)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${C.hairline}` }}
       >
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-8 md:px-16 py-4 flex items-center justify-between">
           <span className="text-base font-semibold tracking-tight" style={{ color: C.text }}>
             CustomBot
           </span>
@@ -89,7 +89,7 @@ export default function LandingPage() {
 
         {/* Mobile nav */}
         {mobileMenuOpen && (
-          <div className="md:hidden px-6 pb-5 pt-2 flex flex-col gap-3" style={{ borderTop: `1px solid ${C.hairline}` }}>
+          <div className="md:hidden px-8 pb-5 pt-2 flex flex-col gap-3" style={{ borderTop: `1px solid ${C.hairline}` }}>
             <a
               href="#how-it-works"
               className="text-sm py-2"
@@ -142,7 +142,7 @@ export default function LandingPage() {
       <main>
         {/* Hero */}
         <section className="min-h-screen flex items-center">
-          <div className="max-w-6xl mx-auto w-full px-6 py-24 grid md:grid-cols-2 gap-14 items-center">
+          <div className="max-w-7xl mx-auto w-full px-8 md:px-16 py-24 grid md:grid-cols-2 gap-10 items-center">
 
             {/* Left: copy */}
             <div>
@@ -150,14 +150,14 @@ export default function LandingPage() {
                 Website to chatbot
               </p>
               <h1
-                className="text-4xl sm:text-5xl font-normal leading-[1.07] mb-5"
-                style={{ letterSpacing: '-0.025em' }}
+                className="text-5xl sm:text-6xl md:text-7xl font-normal leading-[1.05] mb-5"
+                style={{ letterSpacing: '-0.03em' }}
               >
                 Paste a URL.
                 <br />
                 <strong className="font-bold">Get a chatbot.</strong>
               </h1>
-              <p className="text-base leading-relaxed mb-8 max-w-xs" style={{ color: C.muted }}>
+              <p className="text-base leading-relaxed mb-8 max-w-sm" style={{ color: C.muted }}>
                 CustomBot crawls your website and builds a chatbot that answers customer questions accurately — no code, no maintenance.
               </p>
               <div className="flex flex-wrap items-center gap-4">
@@ -259,7 +259,7 @@ export default function LandingPage() {
 
         {/* How it works */}
         <section id="how-it-works" style={{ borderTop: `1px solid ${C.hairline}` }}>
-          <div className="max-w-6xl mx-auto px-6 py-20">
+          <div className="max-w-7xl mx-auto px-8 md:px-16 py-20">
             <p className="text-xs font-semibold tracking-widest uppercase mb-12" style={{ color: C.red }}>
               How it works
             </p>
@@ -300,7 +300,7 @@ export default function LandingPage() {
 
         {/* Bottom CTA */}
         <section style={{ borderTop: `1px solid ${C.hairline}` }}>
-          <div className="max-w-6xl mx-auto px-6 py-28 text-center">
+          <div className="max-w-7xl mx-auto px-8 md:px-16 py-28 text-center">
             <h2
               className="text-3xl sm:text-4xl font-normal mb-4"
               style={{ letterSpacing: '-0.025em' }}
@@ -326,7 +326,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer style={{ borderTop: `1px solid ${C.hairline}` }}>
-        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-8 md:px-16 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <span className="text-sm font-semibold" style={{ color: C.text }}>CustomBot</span>
           <p className="text-xs" style={{ color: C.faint }}>© 2026 CustomBot. All rights reserved.</p>
           <div className="flex items-center gap-6">
