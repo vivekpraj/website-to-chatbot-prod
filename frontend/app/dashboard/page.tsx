@@ -743,8 +743,8 @@ export default function DashboardPage() {
                       </div>
                       <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
                         <div
-                          className="h-full rounded-full transition-all duration-700" style={{ background: '#d8323c' }}
-                          style={{ width: bot.status === "crawling" ? "25%" : bot.status === "embedding" ? "60%" : bot.status === "saving" ? "85%" : "10%" }}
+                          className="h-full rounded-full transition-all duration-700"
+                          style={{ background: '#d8323c', width: bot.status === "crawling" ? "25%" : bot.status === "embedding" ? "60%" : bot.status === "saving" ? "85%" : "10%" }}
                         />
                       </div>
                       <p className="text-xs text-gray-500">Updates automatically when ready.</p>

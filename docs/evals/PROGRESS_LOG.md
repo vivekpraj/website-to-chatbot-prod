@@ -498,6 +498,9 @@ Discussion complete — implemented in Session 10
 - admin/page.tsx, admin/users, admin/bots, admin/analytics, admin/evals: full rewrite to brand palette
 - chat/[botId]/page.tsx: intentionally left — uses dynamic bot owner colors (by design)
 
+#### Build fix
+- dashboard/page.tsx line 746: duplicate `style` prop on progress bar div — merged `background` and `width` into single style object
+
 ---
 
 <!-- TEMPLATE FOR NEXT SESSION:
