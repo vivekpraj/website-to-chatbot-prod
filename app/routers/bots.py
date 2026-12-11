@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import uuid
 
@@ -54,7 +55,7 @@ async def run_pipeline(bot_id: str, website_url: str, bot_db_id: int):
     # --- Long I/O: Apify crawl — no DB connection held ---
     try:
         logger.info(f"[PIPELINE] Starting crawl for bot {bot_id}")
-        page_texts = crawl_website(website_url, max_pages=10)
+        page_texts = await asyncio.to_thread(crawl_website, website_url, max_pages=10)
     except Exception as e:
         _mark_bot_failed(bot_db_id, str(e))
         return

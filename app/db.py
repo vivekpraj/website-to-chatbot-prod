@@ -14,8 +14,8 @@ engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
     pool_pre_ping=True,   # test connection before use — recovers from SSL drops
     pool_recycle=300,     # recycle connections every 5 min (Neon closes idle after ~5 min)
-    pool_size=5,
-    max_overflow=2,
+    pool_size=10,
+    max_overflow=5,       # max 15 total connections — Neon free tier supports 20
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
