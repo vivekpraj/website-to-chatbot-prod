@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 def _run_crawl(client: ApifyClient, run_input: dict) -> Dict[str, str]:
     run = client.actor("apify/website-content-crawler").call(run_input=run_input)
     results = {}
-    for item in client.dataset(run["defaultDatasetId"]).iterate_items():
+    for item in client.dataset(run.default_dataset_id).iterate_items():
         url = item.get("url")
         text = item.get("text") or item.get("markdown") or item.get("html") or ""
         if url and len(text) > 50:
