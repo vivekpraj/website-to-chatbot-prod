@@ -141,8 +141,8 @@ export default function LandingPage() {
 
       <main>
         {/* Hero */}
-        <section className="min-h-screen flex items-center">
-          <div className="max-w-7xl mx-auto w-full px-8 md:px-16 py-24 grid md:grid-cols-2 gap-10 items-center">
+        <section>
+          <div className="max-w-7xl mx-auto w-full px-8 md:px-16 pt-28 pb-20 grid md:grid-cols-2 gap-10 items-center">
 
             {/* Left: copy */}
             <div>
