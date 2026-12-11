@@ -321,6 +321,118 @@
 
 ---
 
+### Session 10 — 2026-12-11
+
+#### What We Did
+1. User reported poor chatbot answer quality — answers were not useful even for straightforward questions where the answer was clearly present on the crawled website.
+2. Conducted a full code audit of the RAG pipeline (no code changes) to identify root causes. Files read: `chat.py`, `rag.py`, `text_processing.py`, `vector_store.py`, `bots.py`.
+
+#### Issues Found (no fixes applied yet)
+
+**Issue 1 — Bots not re-crawled after Qdrant wipe + embedding dimension change**
+- Qdrant cluster was recreated in Session 7 (wiped all vectors)
+- Embedding model changed from MiniLM 384-dim → Nemotron 3.5 Embed 2048-dim in Session 8
+- Bots have NOT been re-crawled → Qdrant collections may be empty or missing entirely
+- Bot may be returning the threshold fallback message ("I don't have specific information...") for every query, or erroring on 404
+
+**Issue 2 — RAG system prompt is too bare-bones**
+- Current: `"You are a helpful assistant. Answer questions using ONLY the context provided below."`
+- No bot persona, no tone guidance, no instructions to be specific or use the exact wording from the context
+- LLM has no instruction to cite which part of the context it used
+- No instruction on what to do when the answer is partially in the context
+
+**Issue 3 — Only top 3 chunks retrieved (too few)**
+- `retrieve_chunks(bot_id, query_vec, top_k=3)` hardcoded in `chat.py`
+- `vector_store.py` default is `top_k=5` but `chat.py` overrides to 3
+- For multi-part questions or long answers, 3 chunks of 220 words = ~660 words of context — may not cover the full answer
+- With a 1M-context LLM (Nemotron Ultra), there's no cost to passing more chunks
+
+**Issue 4 — Chunk size may be too small (220 words)**
+- Chunks are 220 words with 40-word overlap
+- A product spec, pricing table, or FAQ answer can easily span more than 220 words
+- If the answer spans two chunks, the overlap (40 words) may not carry enough context to bridge them
+
+**Issue 5 — Retrieval threshold (0.45) may be too aggressive**
+- Threshold was set as a guess — no real data to validate it
+- With the new 2048-dim embedding space, cosine similarity scores may distribute differently than with 384-dim MiniLM
+- A correct answer might be getting blocked because its score is 0.43 instead of 0.46
+
+**Issue 6 — No chat history in context**
+- Each message is treated as fully independent — no memory of what was asked before
+- If user asks a follow-up ("what about the pricing?"), the bot has no context of the previous exchange
+- This makes multi-turn conversations useless
+
+#### Result
+- No code changed this session — analysis only
+- User confirmed bots WERE re-crawled after all recent changes — so Issue 1 is ruled out
+- Root cause is Issues 2–6: poor prompt, low top_k, small chunks, unvalidated threshold, no memory
+- User approved all 5 planned prompt improvements and opened discussion on what else to add before any code is written
+
+#### Planned prompt improvements (approved, not yet implemented):
+1. Bot name + website in persona ("You are [BotName], assistant for [website]")
+2. Numbered source blocks in context ([Source 1], [Source 2]...)
+3. Explicit rules: be specific, combine sources, use bullet points, don't say "context says", don't fabricate
+4. Partial answer handling: answer what's available, note gaps
+5. Chat history block: inject last 3-4 turns above context for temporary memory
+6. Greeting detection: respond warmly before vector search for "hi", "hello", etc.
+7. Hard rule: never invent numbers (prices, dates, phone numbers, addresses)
+8. Response length calibration: short Q → one sentence, complex Q → structured list
+9. ~~Language matching~~ — DEFERRED, to revisit later
+10. Redirect for off-topic questions: steer back to website scope
+11. Contact fallback: when answer unavailable, end with "visit [website] or contact us"
+12. ~~Source URL in answer~~ — REJECTED (not needed)
+13. Anti-repetition: state repeated info once, don't repeat across bullet points
+14. Closing engagement line: "Is there anything else you'd like to know about [topic]?"
+
+Config changes approved:
+- top_k: 3 → 6 (more context, Nemotron Ultra handles it easily)
+- chunk size: 220 → 300 words (complete thoughts, fewer mid-sentence splits)
+
+Discussion complete — implemented in Session 10
+
+#### Implementation Details (all implemented, no deploy yet)
+
+**`app/services/rag.py`** — full rewrite
+- New `is_greeting()` helper: detects "hi", "hello", "hey" etc. before vector search
+- `build_rag_prompt()` now takes `bot_name`, `website_url`, `chat_history`
+- Numbered source blocks: `[Source 1]`, `[Source 2]` in context
+- 13 explicit LLM rules covering: specificity, source combining, anti-repetition, no fabrication, no invented numbers, length calibration, off-topic redirect, contact fallback, closing engagement line
+- Chat history block injected above context when provided
+
+**`app/schemas.py`**
+- Added `ChatHistoryItem` model and `chat_history` field to `ChatRequest`
+
+**`app/routers/chat.py`**
+- Greeting shortcut before vector search: returns warm response instantly
+- `top_k`: 3 → 6 (doubles context window)
+- Passes `bot_name`, `website_url`, `chat_history` to `build_rag_prompt`
+
+**`app/services/text_processing.py`**
+- `max_words`: 220 → 300 (larger, more complete chunks)
+
+**`frontend/app/chat/[botId]/page.tsx`**
+- Sends last 8 messages (4 turns) as `chat_history` with each request
+
+#### Action Required After Deploy
+- Re-crawl ALL bots — chunk size changed from 220 → 300 words, existing vectors are stale
+- Use the new Retrain button to do this with one click per bot
+
+#### Retrain Button (also implemented in Session 10)
+- Backend: `POST /bots/{bot_id}/refresh` already existed (full re-crawl pipeline)
+- Frontend: Added "Retrain" button to bot card action bar in `frontend/app/dashboard/page.tsx`
+- Shows spinner while API call is in-flight; on success calls `fetchBots()` which triggers existing auto-polling
+- Auto-polling shows the crawling → embedding → saving → ready progress bar automatically
+- Button disabled while retraining to prevent double-clicks
+
+#### How Short We Fell
+- No code changes yet — discussing additional prompt improvements before implementing
+- Chunk size (220 words), top_k (3), and threshold (0.45) still untuned
+- Conversation memory not yet implemented
+
+#### Eval Coverage: 6/10 (no change)
+
+---
+
 <!-- TEMPLATE FOR NEXT SESSION:
 ### Session N — YYYY-MM-DD
 

@@ -7,7 +7,7 @@ import Link from "next/link";
 import {
   Bot, Plus, Globe, ExternalLink, Loader, CheckCircle,
   Clock, AlertCircle, LogOut, Users, LayoutDashboard,
-  Pencil, X, Copy, Trash2, Check, Code, MessageSquare
+  Pencil, X, Copy, Trash2, Check, Code, MessageSquare, RefreshCw
 } from "lucide-react";
 
 type BotType = {
@@ -162,6 +162,7 @@ export default function DashboardPage() {
   // Bot card actions
   const [copiedBotId, setCopiedBotId] = useState<string | null>(null);
   const [deletingBotId, setDeletingBotId] = useState<string | null>(null);
+  const [retrainingBotId, setRetrainingBotId] = useState<string | null>(null);
 
   // Embed modal
   const [embedBotId, setEmbedBotId] = useState<string | null>(null);
@@ -302,6 +303,23 @@ export default function DashboardPage() {
       startPolling(data.bot_id);
     } catch { setError("Something went wrong"); }
     finally { setLoading(false); }
+  }
+
+  async function handleRetrain(botId: string) {
+    setRetrainingBotId(botId);
+    try {
+      const res = await fetch(`${API_BASE_URL}/bots/${botId}/refresh`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.detail || "Retrain failed. Please try again.");
+        return;
+      }
+      await fetchBots();
+    } catch { alert("Something went wrong. Please try again."); }
+    finally { setRetrainingBotId(null); }
   }
 
   async function handleDeleteBot(botId: string) {
@@ -784,6 +802,20 @@ export default function DashboardPage() {
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         Edit
+                      </button>
+
+                      <button
+                        onClick={() => handleRetrain(bot.bot_id)}
+                        disabled={retrainingBotId === bot.bot_id}
+                        className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-orange-400 transition px-2.5 py-1.5 rounded-lg hover:bg-orange-500/10 disabled:opacity-50"
+                        title="Re-crawl website and update bot knowledge"
+                      >
+                        {retrainingBotId === bot.bot_id ? (
+                          <Loader className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <RefreshCw className="w-3.5 h-3.5" />
+                        )}
+                        Retrain
                       </button>
 
                       <button

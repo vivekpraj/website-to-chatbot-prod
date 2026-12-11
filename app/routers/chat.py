@@ -13,7 +13,7 @@ from app.db import get_db
 from app import models, schemas
 
 from app.services.embeddings import embed_text
-from app.services.rag import build_rag_prompt
+from app.services.rag import build_rag_prompt, is_greeting
 from app.services.ai_client import generate_answer
 from app.services.vector_store import retrieve_chunks
 from app.services.ai_client import AIQuotaError
@@ -81,13 +81,22 @@ async def chat_with_bot(
     if not user_input:
         raise HTTPException(status_code=400, detail="Message cannot be empty")
 
+    # 2b️⃣ Greeting shortcut — no vector search needed
+    bot_name = bot.bot_name or "Assistant"
+    if is_greeting(user_input):
+        greeting_reply = (
+            f"Hi! I'm {bot_name}. How can I help you today? "
+            f"Feel free to ask me anything about {bot.website_url}."
+        )
+        return schemas.ChatResponse(answer=greeting_reply, source_chunks=[])
+
     # 3️⃣ Embed user question
     embeddings = await embed_text([user_input])
     query_vec = embeddings[0]
 
     # 4️⃣ Retrieve top chunks + metadata from Qdrant
     try:
-        chunks, metadatas, top_score = await retrieve_chunks(bot_id, query_vec, top_k=3)
+        chunks, metadatas, top_score = await retrieve_chunks(bot_id, query_vec, top_k=6)
     except UnexpectedResponse as e:
         if "404" in str(e):
             raise HTTPException(
@@ -116,7 +125,17 @@ async def chat_with_bot(
     logger.info(f"Retrieved {len(chunks)} chunks for RAG context.")
 
     # 5️⃣ Build RAG prompt (returns system + user separately)
-    system_prompt, user_message = build_rag_prompt(chunks, user_input)
+    chat_history = (
+        [h.model_dump() for h in payload.chat_history]
+        if payload.chat_history else None
+    )
+    system_prompt, user_message = build_rag_prompt(
+        chunks,
+        user_input,
+        bot_name=bot_name,
+        website_url=str(bot.website_url),
+        chat_history=chat_history,
+    )
 
     # 6️⃣ Generate final answer
     try:

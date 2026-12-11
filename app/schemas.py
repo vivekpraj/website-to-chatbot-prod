@@ -30,8 +30,13 @@ class BotCreateResponse(BaseModel):
 # -----------------------------
 # CHAT REQUEST
 # -----------------------------
+class ChatHistoryItem(BaseModel):
+    role: str  # "user" or "assistant"
+    content: str
+
 class ChatRequest(BaseModel):
     message: str
+    chat_history: list[ChatHistoryItem] | None = None
 
 
 # -----------------------------

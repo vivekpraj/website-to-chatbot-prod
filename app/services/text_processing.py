@@ -68,7 +68,7 @@ def chunk_text(sentences: List[str], max_chunk_size: int = 700) -> List[str]:
 # -----------------------------------------------------
 def process_text_to_chunks(
     text: str,
-    max_words: int = 220,
+    max_words: int = 300,
     overlap_words: int = 40,
 ) -> List[str]:
     """
