@@ -466,6 +466,29 @@ Discussion complete — implemented in Session 10
 
 ---
 
+### Session 11 — 2026-12-12
+
+#### What We Did
+1. Full landing page redesign — `frontend/app/page.tsx` completely rewritten.
+   - **Palette:** `#0c0e0c` (near-black) · `#d8323c` (red) · `#eaebea` (off-white) — authority, power, attention
+   - **Font:** Plus Jakarta Sans (400/500/600/700/800) via `next/font/google` — single family, friendly-modern, geometric with human edge
+   - **Removed all slop:** animated purple/orange gradient blobs, gradient text, all-caps uppercase hero, `animate-pulse` background, glassmorphism, hover:scale transforms
+   - **New hero:** asymmetric 2-col split — copy left, live product preview (browser chrome + chat) right
+   - **New copy:** "Paste a URL. Get a chatbot." — specific, direct, sentence case
+   - **Added "How it works" section:** 3-step numbered process (Paste URL → Bot live in ~3 min → Retrain in one click)
+   - **Bottom CTA:** "Stop answering the same questions. Let your bot handle them."
+
+#### Result
+- `frontend/app/page.tsx` rewritten — pending deploy to Vercel
+
+#### How Short We Fell
+- Not deployed yet, no live preview tested
+- Responsive mobile layout not browser-tested
+
+#### Eval Coverage: 6/10 (no change — UI work only)
+
+---
+
 <!-- TEMPLATE FOR NEXT SESSION:
 ### Session N — YYYY-MM-DD
 

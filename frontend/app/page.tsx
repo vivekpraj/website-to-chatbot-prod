@@ -1,8 +1,27 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Bot, Sparkles, Zap, MessageSquare, ArrowRight, Globe, Menu, X, LayoutDashboard } from 'lucide-react';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Menu, X, ArrowRight, Globe, RefreshCw, MessageSquare } from 'lucide-react';
 import { getToken } from '@/lib/auth';
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+});
+
+const C = {
+  bg: '#0c0e0c',
+  surface: '#161918',
+  raised: '#1e2220',
+  hairline: 'rgba(234,235,234,0.08)',
+  text: '#eaebea',
+  muted: 'rgba(234,235,234,0.45)',
+  faint: 'rgba(234,235,234,0.18)',
+  red: '#d8323c',
+  redDim: '#2a1416',
+};
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -13,216 +32,307 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden">
-      {/* Animated gradient background */}
-      <div className="fixed inset-0 bg-gradient-to-br from-purple-900/20 via-black to-orange-900/20 pointer-events-none" />
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" />
-      <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-pulse delay-700" />
+    <div className={`${jakarta.className} min-h-screen`} style={{ background: C.bg, color: C.text }}>
 
-      {/* Header */}
-      <header className="fixed top-0 w-full bg-black/50 backdrop-blur-xl border-b border-white/10 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-orange-500 rounded-xl flex items-center justify-center">
-              <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">
-              CustomBot
-            </span>
-          </div>
+      {/* Nav */}
+      <header
+        className="fixed top-0 w-full z-50"
+        style={{ background: 'rgba(12,14,12,0.92)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${C.hairline}` }}
+      >
+        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+          <span className="text-base font-semibold tracking-tight" style={{ color: C.text }}>
+            CustomBot
+          </span>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a>
-            <a href="/pricing" className="text-gray-400 hover:text-white transition-colors">Pricing</a>
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-7">
+            <a href="#how-it-works" className="text-sm transition-opacity hover:opacity-100" style={{ color: C.muted }}>
+              How it works
+            </a>
+            <a href="/pricing" className="text-sm transition-opacity hover:opacity-100" style={{ color: C.muted }}>
+              Pricing
+            </a>
             {isLoggedIn ? (
               <a
                 href="/dashboard"
-                className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-purple-600 to-orange-600 rounded-full hover:shadow-lg hover:shadow-purple-500/50 hover:scale-105 transition-all font-semibold"
+                className="text-sm font-medium px-4 py-2 rounded-lg transition-opacity hover:opacity-85"
+                style={{ background: C.red, color: '#fff' }}
               >
-                <LayoutDashboard className="w-4 h-4" />
-                Go to Dashboard
+                Go to dashboard
               </a>
             ) : (
               <>
-                <a href="/login" className="text-gray-400 hover:text-white transition-colors">Login</a>
-                <a href="/register" className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-orange-600 rounded-full hover:shadow-lg hover:shadow-purple-500/50 hover:scale-105 transition-all font-semibold">
-                  Get Started
+                <a href="/login" className="text-sm transition-opacity hover:opacity-100" style={{ color: C.muted }}>
+                  Log in
+                </a>
+                <a
+                  href="/register"
+                  className="text-sm font-medium px-4 py-2 rounded-lg transition-opacity hover:opacity-85"
+                  style={{ background: C.red, color: '#fff' }}
+                >
+                  Get started free
                 </a>
               </>
             )}
           </nav>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile menu button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-gray-400 hover:text-white transition"
+            className="md:hidden p-2 transition-opacity hover:opacity-80"
+            style={{ color: C.muted }}
+            aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile nav */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-black/95 backdrop-blur-xl border-t border-white/10">
-            <nav className="flex flex-col px-4 py-4 space-y-4">
-              <a href="#features" className="text-gray-400 hover:text-white transition-colors py-2" onClick={() => setMobileMenuOpen(false)}>Features</a>
-              <a href="/pricing" className="text-gray-400 hover:text-white transition-colors py-2" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
-              {isLoggedIn ? (
-                <a href="/dashboard" className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-orange-600 rounded-full font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                  <LayoutDashboard className="w-4 h-4" />
-                  Go to Dashboard
+          <div className="md:hidden px-6 pb-5 pt-2 flex flex-col gap-3" style={{ borderTop: `1px solid ${C.hairline}` }}>
+            <a
+              href="#how-it-works"
+              className="text-sm py-2"
+              style={{ color: C.muted }}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              How it works
+            </a>
+            <a
+              href="/pricing"
+              className="text-sm py-2"
+              style={{ color: C.muted }}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Pricing
+            </a>
+            {isLoggedIn ? (
+              <a
+                href="/dashboard"
+                className="text-sm font-medium px-4 py-3 rounded-lg text-center mt-1"
+                style={{ background: C.red, color: '#fff' }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Go to dashboard
+              </a>
+            ) : (
+              <>
+                <a
+                  href="/login"
+                  className="text-sm py-2"
+                  style={{ color: C.muted }}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Log in
                 </a>
-              ) : (
-                <>
-                  <a href="/login" className="text-gray-400 hover:text-white transition-colors py-2" onClick={() => setMobileMenuOpen(false)}>Login</a>
-                  <a href="/register" className="px-6 py-3 bg-gradient-to-r from-purple-600 to-orange-600 rounded-full text-center font-semibold" onClick={() => setMobileMenuOpen(false)}>Get Started</a>
-                </>
-              )}
-            </nav>
+                <a
+                  href="/register"
+                  className="text-sm font-medium px-4 py-3 rounded-lg text-center mt-1"
+                  style={{ background: C.red, color: '#fff' }}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Get started free
+                </a>
+              </>
+            )}
           </div>
         )}
       </header>
 
-      {/* Hero Section */}
-      <main className="relative pt-24 sm:pt-32 pb-12 sm:pb-20 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-5xl mx-auto mb-12 sm:mb-20">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/5 backdrop-blur-sm rounded-full mb-6 sm:mb-8 border border-white/10">
-              <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-purple-400" />
-              <span className="text-xs sm:text-sm font-medium text-gray-300">
-                Powered by Advanced AI Technology
-              </span>
-            </div>
+      <main>
+        {/* Hero */}
+        <section className="max-w-6xl mx-auto px-6 pt-36 pb-20 md:pt-44">
+          <div className="grid md:grid-cols-2 gap-14 items-center">
 
-            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black mb-6 sm:mb-8 leading-tight">
-              <span className="bg-gradient-to-r from-white via-purple-200 to-orange-200 bg-clip-text text-transparent">
-                TURN YOUR CONTENT
-              </span>
-              <br />
-              <span className="bg-gradient-to-r from-purple-400 via-orange-400 to-purple-400 bg-clip-text text-transparent">
-                INTO CONVERSATIONS.
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-xl text-gray-400 mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed">
-              Transform any website into an intelligent AI chatbot in minutes.
-              Instant answers, 24/7 availability, unlimited patience. That's CustomBot.
-            </p>
-
-            <a
-              href="/register"
-              className="group inline-flex items-center gap-2 px-8 sm:px-10 py-4 sm:py-5 bg-gradient-to-r from-purple-600 to-orange-600 text-white text-base sm:text-lg font-bold rounded-full hover:shadow-2xl hover:shadow-purple-500/50 hover:scale-105 transition-all"
-            >
-              Get Started Free
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition" />
-            </a>
-          </div>
-
-          {/* Feature Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-20 sm:mb-32" id="features">
-            <div className="group relative bg-gradient-to-br from-purple-900/20 to-purple-600/10 backdrop-blur-xl border border-purple-500/20 rounded-3xl p-6 sm:p-8 hover:border-purple-500/50 transition-all hover:scale-105">
-              <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-purple-500/0 to-purple-500/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition border border-purple-500/20">
-                  <Zap className="w-6 h-6 sm:w-8 sm:h-8 text-purple-400" />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3 text-white">
-                  Lightning Fast Setup
-                </h3>
-                <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
-                  Enter your URL and watch your AI chatbot come to life in seconds. No coding required.
-                </p>
-              </div>
-            </div>
-
-            <div className="group relative bg-gradient-to-br from-orange-900/20 to-orange-600/10 backdrop-blur-xl border border-orange-500/20 rounded-3xl p-6 sm:p-8 hover:border-orange-500/50 transition-all hover:scale-105">
-              <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-500/0 to-orange-500/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-orange-500/10 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition border border-orange-500/20">
-                  <MessageSquare className="w-6 h-6 sm:w-8 sm:h-8 text-orange-400" />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3 text-white">
-                  Smart Conversations
-                </h3>
-                <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
-                  AI that understands context and delivers human-like responses to your customers.
-                </p>
-              </div>
-            </div>
-
-            <div className="group relative bg-gradient-to-br from-purple-900/20 to-orange-600/10 backdrop-blur-xl border border-purple-500/20 rounded-3xl p-6 sm:p-8 hover:border-orange-500/50 transition-all hover:scale-105">
-              <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-purple-500/0 to-orange-500/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-purple-500/10 to-orange-500/10 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition border border-purple-500/20">
-                  <Globe className="w-6 h-6 sm:w-8 sm:h-8 text-purple-400" />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3 text-white">
-                  Share Anywhere
-                </h3>
-                <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
-                  Get a unique URL for your chatbot and share it instantly with your team or customers.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* CTA Section */}
-          <div className="text-center">
-            <div className="max-w-4xl mx-auto p-8 sm:p-16 bg-gradient-to-br from-purple-900/30 to-orange-900/30 backdrop-blur-xl rounded-3xl border border-white/10 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-purple-500/5 to-orange-500/5" />
-              <div className="relative">
-                <h2 className="text-3xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6">
-                  <span className="bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                    NEVER MISS A
-                  </span>
-                  <br />
-                  <span className="bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">
-                    CUSTOMER QUESTION
-                  </span>
-                </h2>
-                <p className="text-base sm:text-xl text-gray-400 mb-6 sm:mb-10">
-                  Let AI handle repetitive questions while you focus on growing your business.
-                </p>
+            {/* Left: copy */}
+            <div>
+              <p className="text-xs font-semibold tracking-widest uppercase mb-5" style={{ color: C.red }}>
+                Website to chatbot
+              </p>
+              <h1
+                className="text-4xl sm:text-5xl font-normal leading-[1.07] mb-5"
+                style={{ letterSpacing: '-0.025em' }}
+              >
+                Paste a URL.
+                <br />
+                <strong className="font-bold">Get a chatbot.</strong>
+              </h1>
+              <p className="text-base leading-relaxed mb-8 max-w-xs" style={{ color: C.muted }}>
+                CustomBot crawls your website and builds a chatbot that answers customer questions accurately — no code, no maintenance.
+              </p>
+              <div className="flex flex-wrap items-center gap-4">
                 <a
                   href="/register"
-                  className="inline-flex items-center gap-2 px-8 sm:px-12 py-4 sm:py-6 bg-gradient-to-r from-purple-600 to-orange-600 text-white text-base sm:text-lg font-bold rounded-full hover:shadow-2xl hover:shadow-purple-500/50 hover:scale-105 transition-all"
+                  className="inline-flex items-center gap-2 text-sm font-semibold px-5 py-3 rounded-lg transition-opacity hover:opacity-85"
+                  style={{ background: C.red, color: '#fff' }}
                 >
-                  Create Your Bot Now
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  Create your bot free
+                  <ArrowRight size={14} />
+                </a>
+                <a href="#how-it-works" className="text-sm transition-opacity hover:opacity-80" style={{ color: C.muted }}>
+                  See how it works →
                 </a>
               </div>
             </div>
+
+            {/* Right: product preview */}
+            <div className="rounded-xl overflow-hidden" style={{ background: C.surface, border: `1px solid ${C.hairline}` }}>
+              {/* Browser chrome */}
+              <div
+                className="flex items-center gap-3 px-4 py-3"
+                style={{ background: C.raised, borderBottom: `1px solid ${C.hairline}` }}
+              >
+                <div className="flex gap-1.5">
+                  {[0, 1, 2].map(i => (
+                    <div key={i} className="w-2.5 h-2.5 rounded-full" style={{ background: C.faint }} />
+                  ))}
+                </div>
+                <div className="flex-1 rounded px-3 py-1 text-xs font-mono" style={{ background: C.bg, color: C.faint }}>
+                  acmecorp.com/support
+                </div>
+              </div>
+
+              {/* Chat messages */}
+              <div className="p-4 space-y-2.5">
+                <div className="flex justify-start">
+                  <div
+                    className="rounded-lg rounded-tl-none px-3 py-2.5 text-sm leading-relaxed max-w-[85%]"
+                    style={{ background: C.raised, color: C.muted }}
+                  >
+                    Hi — ask me anything about Acme&apos;s products or pricing.
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <div
+                    className="rounded-lg rounded-tr-none px-3 py-2.5 text-sm leading-relaxed max-w-[75%]"
+                    style={{ background: C.redDim, color: C.text }}
+                  >
+                    What&apos;s the return policy?
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div
+                    className="rounded-lg rounded-tl-none px-3 py-2.5 text-sm leading-relaxed max-w-[85%]"
+                    style={{ background: C.raised, color: C.muted }}
+                  >
+                    Returns accepted within 30 days, unused, original packaging. Free shipping on returns over $50.
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <div
+                    className="rounded-lg rounded-tr-none px-3 py-2.5 text-sm leading-relaxed max-w-[70%]"
+                    style={{ background: C.redDim, color: C.text }}
+                  >
+                    Do you offer bulk pricing?
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div
+                    className="rounded-lg rounded-tl-none px-3 py-2.5 text-sm leading-relaxed max-w-[85%]"
+                    style={{ background: C.raised, color: C.muted }}
+                  >
+                    Yes — 10% off for 10+ units, 20% for 50+. Contact sales for custom quotes.
+                  </div>
+                </div>
+              </div>
+
+              {/* Input */}
+              <div className="mx-4 mb-4">
+                <div
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-lg"
+                  style={{ background: C.raised, border: `1px solid ${C.hairline}` }}
+                >
+                  <span className="flex-1 text-xs" style={{ color: 'rgba(234,235,234,0.2)' }}>
+                    Ask a question...
+                  </span>
+                  <div
+                    className="w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0"
+                    style={{ background: C.red }}
+                  >
+                    <ArrowRight size={11} color="#fff" />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how-it-works" style={{ borderTop: `1px solid ${C.hairline}` }}>
+          <div className="max-w-6xl mx-auto px-6 py-20">
+            <p className="text-xs font-semibold tracking-widest uppercase mb-12" style={{ color: C.red }}>
+              How it works
+            </p>
+            <div className="grid md:grid-cols-3 gap-px" style={{ background: C.hairline }}>
+              <div className="p-8" style={{ background: C.bg }}>
+                <div className="text-3xl font-extrabold mb-4" style={{ color: C.red, letterSpacing: '-0.03em' }}>01</div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Globe size={14} style={{ color: C.muted }} />
+                  <h3 className="text-sm font-semibold">Paste your URL</h3>
+                </div>
+                <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
+                  We crawl your website and extract all the content — pages, FAQs, pricing, everything visible.
+                </p>
+              </div>
+              <div className="p-8" style={{ background: C.bg }}>
+                <div className="text-3xl font-extrabold mb-4" style={{ color: C.red, letterSpacing: '-0.03em' }}>02</div>
+                <div className="flex items-center gap-2 mb-2">
+                  <MessageSquare size={14} style={{ color: C.muted }} />
+                  <h3 className="text-sm font-semibold">Bot goes live in ~3 min</h3>
+                </div>
+                <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
+                  Your chatbot is ready to embed or share. It only answers from your content — no hallucinations.
+                </p>
+              </div>
+              <div className="p-8" style={{ background: C.bg }}>
+                <div className="text-3xl font-extrabold mb-4" style={{ color: C.red, letterSpacing: '-0.03em' }}>03</div>
+                <div className="flex items-center gap-2 mb-2">
+                  <RefreshCw size={14} style={{ color: C.muted }} />
+                  <h3 className="text-sm font-semibold">Retrain in one click</h3>
+                </div>
+                <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
+                  Site updated? Hit retrain. Your bot stays current without rebuilding from scratch.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom CTA */}
+        <section style={{ borderTop: `1px solid ${C.hairline}` }}>
+          <div className="max-w-6xl mx-auto px-6 py-28 text-center">
+            <h2
+              className="text-3xl sm:text-4xl font-normal mb-4"
+              style={{ letterSpacing: '-0.025em' }}
+            >
+              Stop answering the same questions.
+              <br />
+              <strong className="font-bold">Let your bot handle them.</strong>
+            </h2>
+            <p className="text-sm mb-8" style={{ color: C.muted }}>
+              Free to start. No credit card required.
+            </p>
+            <a
+              href="/register"
+              className="inline-flex items-center gap-2 text-sm font-semibold px-6 py-3.5 rounded-lg transition-opacity hover:opacity-85"
+              style={{ background: C.red, color: '#fff' }}
+            >
+              Create your bot free
+              <ArrowRight size={14} />
+            </a>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/10 mt-20 sm:mt-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-orange-500 rounded-lg flex items-center justify-center">
-                <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-              </div>
-              <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">
-                CustomBot
-              </span>
-            </div>
-            <p className="text-gray-500 text-sm sm:text-base">
-              © 2026 CustomBot. All rights reserved.
-            </p>
-            <div className="flex gap-4 sm:gap-8">
-              <a href="/privacy" className="text-gray-500 hover:text-purple-400 transition text-sm sm:text-base">
-                Privacy
-              </a>
-              <a href="/pricing" className="text-gray-500 hover:text-purple-400 transition text-sm sm:text-base">
-                Pricing
-              </a>
-              <a href="/contact" className="text-gray-500 hover:text-purple-400 transition text-sm sm:text-base">
-                Contact
-              </a>
-            </div>
+      <footer style={{ borderTop: `1px solid ${C.hairline}` }}>
+        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <span className="text-sm font-semibold" style={{ color: C.text }}>CustomBot</span>
+          <p className="text-xs" style={{ color: C.faint }}>© 2026 CustomBot. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <a href="/privacy" className="text-xs transition-opacity hover:opacity-80" style={{ color: C.muted }}>Privacy</a>
+            <a href="/pricing" className="text-xs transition-opacity hover:opacity-80" style={{ color: C.muted }}>Pricing</a>
+            <a href="/contact" className="text-xs transition-opacity hover:opacity-80" style={{ color: C.muted }}>Contact</a>
           </div>
         </div>
       </footer>

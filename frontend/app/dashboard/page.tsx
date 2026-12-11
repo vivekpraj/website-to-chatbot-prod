@@ -158,6 +158,7 @@ export default function DashboardPage() {
   const [creatingBotError, setCreatingBotError] = useState<string | null>(null);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const autoPollingRef = useRef<NodeJS.Timeout | null>(null);
+  const autoPollingStartRef = useRef<number | null>(null);
 
   // Bot card actions
   const [copiedBotId, setCopiedBotId] = useState<string | null>(null);
