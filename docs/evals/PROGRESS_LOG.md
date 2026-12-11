@@ -432,6 +432,22 @@ Discussion complete — implemented in Session 10
 - NOTE: Full per-bot SPA toggle NOT yet implemented — pending: models.py column, DB migration, schema changes, router wiring, frontend toggle
 - Auto-detect is sufficient for most SPAs (covers Shivam Electronics case)
 
+**Bug 4 — DB connection pool exhaustion during long crawls**
+- Root cause: `run_pipeline` and `refresh_bot` held a DB connection open for the entire Apify crawl (2-5 mins)
+- Meanwhile frontend polls `/bots/{id}/status` every 3s — each poll consumes a connection
+- Pool size is 5 — exhausted within ~2 minutes of crawling
+- When pool exhausted, exception handler also failed (PendingRollbackError) → bot stuck in "processing" forever
+- Fix 1: `run_pipeline` now closes DB before each long I/O (crawl, embed) and reopens after
+- Fix 2: `refresh_bot` converted to background task (like `create_bot`) — returns immediately, DB connection released
+- Fix 3: `_mark_bot_failed()` helper uses a fresh DB connection — safe even if the main session crashed
+- Why it never happened before: cheerio finished in <30s even on bad sites. Our new playwright fallback makes crawls 2-5 mins → exposed pre-existing pool issue
+
+**Bug 3 — `Run` object not subscriptable in `_run_crawl` (introduced in this session)**
+- When rewriting `crawler_apify.py`, changed `run.default_dataset_id` (attribute) to `run["defaultDatasetId"]` (dict key)
+- Apify client returns a `Run` object, not a dict — caused `TypeError: 'Run' object is not subscriptable`
+- Fix: reverted to `run.default_dataset_id`
+- Confirmed `await delete_collection` is now working (Qdrant DELETE 200 OK visible in logs)
+
 #### Retrain Button (also implemented in Session 10)
 - Backend: `POST /bots/{bot_id}/refresh` already existed (full re-crawl pipeline)
 - Frontend: Added "Retrain" button to bot card action bar in `frontend/app/dashboard/page.tsx`

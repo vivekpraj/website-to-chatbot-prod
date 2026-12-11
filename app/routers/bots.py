@@ -22,29 +22,61 @@ logger = logging.getLogger(__name__)
 # -------------------------------------------------------------
 # 🔧 BACKGROUND PIPELINE FUNCTION
 # -------------------------------------------------------------
+def _get_fresh_db():
+    return next(get_db())
+
+
+def _mark_bot_failed(bot_db_id: int, error: str):
+    """Open a fresh DB connection to mark a bot as failed — safe even if the main session crashed."""
+    try:
+        db = _get_fresh_db()
+        bot = db.query(models.Bot).filter(models.Bot.id == bot_db_id).first()
+        if bot:
+            bot.status = "failed"
+            bot.error_message = error[:500]
+            db.commit()
+        db.close()
+    except Exception:
+        logger.exception(f"[PIPELINE] Could not mark bot {bot_db_id} as failed")
+
+
 async def run_pipeline(bot_id: str, website_url: str, bot_db_id: int):
-    db = next(get_db())
+    # --- Step 1: set status to crawling, then RELEASE the DB connection ---
+    db = _get_fresh_db()
     try:
         bot = db.query(models.Bot).filter(models.Bot.id == bot_db_id).first()
-        logger.info(f"[PIPELINE] Starting for bot {bot_id}")
-
-        # 1️⃣ CRAWL
         bot.status = "crawling"
         bot.error_message = None
         db.commit()
-        page_texts = crawl_website(website_url, max_pages=10)
-        if not page_texts:
-            raise Exception("No pages found. The website may be empty, behind a login, or blocked the crawler.")
-        logger.info(f"[PIPELINE] Crawled {len(page_texts)} pages.")
+    finally:
+        db.close()
 
-        # 2️⃣ CHUNK + EMBED
+    # --- Long I/O: Apify crawl — no DB connection held ---
+    try:
+        logger.info(f"[PIPELINE] Starting crawl for bot {bot_id}")
+        page_texts = crawl_website(website_url, max_pages=10)
+    except Exception as e:
+        _mark_bot_failed(bot_db_id, str(e))
+        return
+    if not page_texts:
+        _mark_bot_failed(bot_db_id, "No pages found. The website may be empty, behind a login, or blocked the crawler.")
+        return
+    logger.info(f"[PIPELINE] Crawled {len(page_texts)} pages.")
+
+    # --- Step 2: set status to embedding, release DB again ---
+    db = _get_fresh_db()
+    try:
+        bot = db.query(models.Bot).filter(models.Bot.id == bot_db_id).first()
         bot.status = "embedding"
         db.commit()
+    finally:
+        db.close()
 
-        all_chunks = []
-        all_embeddings = []
-        all_metadatas = []
-
+    # --- Long I/O: chunk + embed — no DB connection held ---
+    all_chunks = []
+    all_embeddings = []
+    all_metadatas = []
+    try:
         for page_url, text in page_texts.items():
             logger.info(f"[PIPELINE] Processing page: {page_url}")
             chunks = process_text_to_chunks(text)
@@ -53,36 +85,32 @@ async def run_pipeline(bot_id: str, website_url: str, bot_db_id: int):
                 continue
             embeddings = await embed_text(chunks)
             for c, e in zip(chunks, embeddings):
-                chunk_index = len(all_chunks)
                 all_chunks.append(c)
                 all_embeddings.append(e)
-                all_metadatas.append({
-                    "bot_id": bot_id,
-                    "page_url": page_url,
-                    "chunk_index": chunk_index,
-                })
+                all_metadatas.append({"bot_id": bot_id, "page_url": page_url, "chunk_index": len(all_chunks) - 1})
+    except Exception as e:
+        _mark_bot_failed(bot_db_id, str(e))
+        return
 
-        if not all_chunks:
-            raise Exception("No content could be extracted from the website. Try a different URL.")
+    if not all_chunks:
+        _mark_bot_failed(bot_db_id, "No content could be extracted from the website. Try a different URL.")
+        return
 
-        # 3️⃣ SAVE TO QDRANT
+    # --- Step 3: save to Qdrant, then mark ready ---
+    db = _get_fresh_db()
+    try:
+        bot = db.query(models.Bot).filter(models.Bot.id == bot_db_id).first()
         bot.status = "saving"
         db.commit()
         logger.info(f"[PIPELINE] Saving {len(all_chunks)} chunks for bot {bot_id}")
         await add_chunks_to_qdrant(bot_id, all_chunks, all_embeddings, all_metadatas)
-
-        # 4️⃣ MARK READY
         bot.status = "ready"
         db.commit()
         logger.info(f"[PIPELINE] Bot {bot_id} is READY!")
-
     except Exception as e:
-        logger.exception(f"[PIPELINE] Failed for bot {bot_id}: {e}")
-        bot = db.query(models.Bot).filter(models.Bot.id == bot_db_id).first()
-        if bot:
-            bot.status = "failed"
-            bot.error_message = str(e)
-            db.commit()
+        db.close()
+        _mark_bot_failed(bot_db_id, str(e))
+        return
     finally:
         db.close()
  
@@ -187,101 +215,49 @@ async def create_bot(
         status="processing",
     )
 
+async def run_refresh_pipeline(bot_id: str, website_url: str, bot_db_id: int):
+    """Background task for retrain — mirrors run_pipeline but deletes collection first."""
+    # Delete old Qdrant collection before crawling
+    try:
+        await delete_collection(bot_id)
+    except Exception as e:
+        logger.warning(f"[REFRESH] Could not delete collection for {bot_id}: {e}")
+
+    # Reuse the same pipeline (crawl → embed → save → ready)
+    await run_pipeline(bot_id, website_url, bot_db_id)
+
+
 @router.post("/{bot_id}/refresh", response_model=schemas.BotCreateResponse)
 async def refresh_bot(
     bot_id: str,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),  # 👈 must be logged in
+    current_user: models.User = Depends(get_current_user),
 ):
     """
-    Rebuild an existing bot.
-    Only:
-      - the bot owner, or
-      - a super_admin
-    can refresh it.
+    Rebuild an existing bot in the background.
+    Only the bot owner or a super_admin can refresh it.
     """
-
     logger.info(
         f"Refresh requested for bot_id={bot_id} by user {current_user.id} ({current_user.email})"
     )
 
-    # 1️⃣ Load bot
     bot = db.query(models.Bot).filter(models.Bot.bot_id == bot_id).first()
     if not bot:
         raise HTTPException(status_code=404, detail="Bot not found")
 
-    # 2️⃣ Permission check → this is where 403 happens
     if bot.user_id != current_user.id and current_user.role != "super_admin":
-        logger.warning(
-            f"User {current_user.id} tried to refresh bot {bot_id} owned by user {bot.user_id}"
-        )
-        raise HTTPException(
-            status_code=403,
-            detail="You are not allowed to refresh this bot.",
-        )
+        raise HTTPException(status_code=403, detail="You are not allowed to refresh this bot.")
 
     website_url = bot.website_url
+    bot_db_id = bot.id
     logger.info(f"Rebuilding bot for website: {website_url}")
 
-    # Set status to processing
+    # Mark as processing and return immediately — background task does the real work
     bot.status = "processing"
     db.commit()
-    db.refresh(bot)
 
-    try:
-        # 3️⃣ Clear existing Qdrant collection
-        await delete_collection(bot_id)
-
-        # 4️⃣ Crawl website again
-        page_texts = crawl_website(website_url, max_pages=10)
-        if not page_texts:
-            raise Exception("No pages found or all pages were empty during refresh.")
-
-        logger.info(f"Re-crawled {len(page_texts)} pages for bot {bot_id}")
-
-        all_chunks = []
-        all_embeddings = []
-        all_metadatas = []
-
-        for page_url, text in page_texts.items():
-            logger.info(f"[REFRESH] Processing page: {page_url}")
-
-            chunks = process_text_to_chunks(text)
-            if not chunks:
-                logger.warning(f"[REFRESH] No chunks created for page: {page_url}")
-                continue
-
-            embeddings = await embed_text(chunks)
-
-            for c, e in zip(chunks, embeddings):
-                chunk_index = len(all_chunks)
-                all_chunks.append(c)
-                all_embeddings.append(e)
-                all_metadatas.append(
-                    {
-                        "bot_id": bot_id,
-                        "page_url": page_url,
-                        "chunk_index": chunk_index,
-                    }
-                )
-
-        if not all_chunks:
-            raise Exception("No chunks created during refresh for this website.")
-
-        await add_chunks_to_qdrant(bot_id, all_chunks, all_embeddings, all_metadatas)
-
-        bot.status = "ready"
-        db.commit()
-        db.refresh(bot)
-
-        logger.info(f"Bot {bot_id} successfully refreshed and READY.")
-
-    except Exception as e:
-        logger.exception("Refresh pipeline failed. Marking bot as FAILED.")
-        bot.status = "failed"
-        db.commit()
-        db.refresh(bot)
-        raise HTTPException(status_code=500, detail=f"Bot refresh failed: {str(e)}")
+    background_tasks.add_task(run_refresh_pipeline, bot_id, website_url, bot_db_id)
 
     chat_url = f"/chat/{bot.bot_id}"
     return schemas.BotCreateResponse(
