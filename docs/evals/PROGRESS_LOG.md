@@ -488,8 +488,15 @@ Discussion complete — implemented in Session 10
 #### Eval Coverage: 6/10 (no change — UI work only)
 
 #### Logo added (same session)
-- Designed and implemented logo mark 5C: dark rounded square, left half = URL content lines (red accent top), arrow connecting right, right half = red chat bubble with 3 dots
-- Inline SVG in nav — no external asset needed, scales perfectly
+- User selected Option B: two-tone wordmark "Custom" (white) + "Bot" (red), no icon — cleaner at nav size
+
+#### Sitewide palette & font rollout
+- layout.tsx: replaced Geist with Plus Jakarta Sans globally; updated metadata
+- globals.css: added CSS custom properties for full brand palette (#0c0e0c, #d8323c, #eaebea + surface ramp)
+- login, register, contact, privacy, pricing: full rewrite to brand palette — removed all purple/orange gradients and animated blobs
+- dashboard: targeted updates to header, create panel, bot cards, modals, progress bar, submit buttons
+- admin/page.tsx, admin/users, admin/bots, admin/analytics, admin/evals: full rewrite to brand palette
+- chat/[botId]/page.tsx: intentionally left — uses dynamic bot owner colors (by design)
 
 ---
 

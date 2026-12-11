@@ -116,19 +116,19 @@ export default function EvalsPage() {
     : 0;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen" style={{ background: '#0c0e0c', color: '#eaebea' }}>
       {/* Header */}
-      <div className="border-b border-zinc-800 px-6 py-4 flex items-center justify-between">
+      <div className="px-6 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(234,235,234,0.08)' }}>
         <div className="flex items-center gap-4">
-          <Link href="/admin" className="text-zinc-400 hover:text-white transition flex items-center gap-1 text-sm">
+          <Link href="/admin" className="flex items-center gap-1 text-sm" style={{ color: 'rgba(234,235,234,0.45)' }}>
             <ArrowLeft className="w-4 h-4" /> Admin
           </Link>
-          <div className="w-px h-4 bg-zinc-700" />
+          <div className="w-px h-4" style={{ background: 'rgba(234,235,234,0.08)' }} />
           <div className="flex items-center gap-2">
-            <BarChart2 className="w-5 h-5 text-purple-400" />
+            <BarChart2 className="w-5 h-5" style={{ color: '#d8323c' }} />
             <span className="font-bold text-lg">Retrieval Evals</span>
           </div>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/30 font-semibold">
+          <span className="text-xs px-2 py-0.5 rounded-full font-semibold" style={{ background: 'rgba(216,50,60,0.12)', color: '#d8323c', border: '1px solid rgba(216,50,60,0.3)' }}>
             Tier 1
           </span>
         </div>
@@ -140,7 +140,7 @@ export default function EvalsPage() {
         </button>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-8">
+      <div className="max-w-6xl mx-auto px-6 py-8" style={{ background: '#0c0e0c' }}>
 
         {error && (
           <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm">

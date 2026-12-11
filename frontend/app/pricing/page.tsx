@@ -1,7 +1,19 @@
 "use client";
 
-import { Bot, Check, ArrowRight, Zap, Crown } from 'lucide-react';
+import { Check, ArrowRight, Zap, Crown } from 'lucide-react';
 import Link from 'next/link';
+
+const C = {
+  bg: '#0c0e0c',
+  surface: '#161918',
+  raised: '#1e2220',
+  hairline: 'rgba(234,235,234,0.08)',
+  text: '#eaebea',
+  muted: 'rgba(234,235,234,0.45)',
+  faint: 'rgba(234,235,234,0.18)',
+  red: '#d8323c',
+  redDim: 'rgba(216,50,60,0.12)',
+};
 
 const FREE_FEATURES = [
   '1 chatbot',
@@ -21,66 +33,65 @@ const PRO_FEATURES = [
   'Priority support',
 ];
 
+function NavWordmark() {
+  return (
+    <span className="text-lg font-bold" style={{ letterSpacing: '-0.02em' }}>
+      <span style={{ color: C.text }}>Custom</span><span style={{ color: C.red }}>Bot</span>
+    </span>
+  );
+}
+
 export default function PricingPage() {
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden">
-      <div className="fixed inset-0 bg-gradient-to-br from-purple-900/20 via-black to-orange-900/20 pointer-events-none" />
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" />
-      <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-pulse delay-700" />
-
-      {/* Header */}
-      <header className="relative border-b border-white/10 bg-black/50 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-orange-500 rounded-xl flex items-center justify-center">
-              <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">
-              CustomBot
-            </span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/login" className="text-gray-400 hover:text-white transition-colors text-sm">Login</Link>
-            <Link href="/register" className="px-5 py-2 bg-gradient-to-r from-purple-600 to-orange-600 rounded-full text-sm font-semibold hover:scale-105 transition-all">
-              Get Started
+    <div className="min-h-screen" style={{ background: C.bg, color: C.text }}>
+      <header style={{ borderBottom: `1px solid ${C.hairline}` }}>
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <Link href="/"><NavWordmark /></Link>
+          <div className="flex items-center gap-5">
+            <Link href="/login" className="text-sm font-medium" style={{ color: C.muted }}>Log in</Link>
+            <Link
+              href="/register"
+              className="px-4 py-2 rounded-lg text-sm font-semibold"
+              style={{ background: C.red, color: '#fff' }}
+            >
+              Get started
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="relative max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-        <div className="text-center mb-12 sm:mb-16">
-          <h1 className="text-4xl sm:text-6xl font-black mb-4">
-            <span className="bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">Simple,</span>{' '}
-            <span className="bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">Transparent Pricing</span>
+      <main className="max-w-4xl mx-auto px-6 py-20">
+        <div className="text-center mb-14">
+          <h1 className="text-4xl sm:text-5xl font-bold mb-4" style={{ letterSpacing: '-0.03em' }}>
+            Simple, honest pricing
           </h1>
-          <p className="text-gray-400 text-base sm:text-lg max-w-xl mx-auto">
-            Start for free. Upgrade when you need more bots or want to remove branding.
+          <p className="text-base" style={{ color: C.muted }}>
+            Start free. Upgrade when you need more bots or want to remove branding.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Free Plan */}
-          <div className="relative bg-gradient-to-br from-purple-900/20 to-purple-600/10 backdrop-blur-xl border border-purple-500/20 rounded-3xl p-8">
+          <div className="rounded-2xl p-8" style={{ background: C.surface, border: `1px solid ${C.hairline}` }}>
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-purple-500/10 rounded-xl flex items-center justify-center border border-purple-500/20">
-                <Zap className="w-5 h-5 text-purple-400" />
+              <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: C.raised }}>
+                <Zap className="w-4 h-4" style={{ color: C.muted }} />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-white">Free</h2>
-                <p className="text-xs text-gray-500">Get started at no cost</p>
+                <h2 className="text-base font-semibold" style={{ color: C.text }}>Free</h2>
+                <p className="text-xs" style={{ color: C.muted }}>Get started at no cost</p>
               </div>
             </div>
 
             <div className="mb-8">
-              <span className="text-5xl font-black text-white">$0</span>
-              <span className="text-gray-400 ml-2">/ month</span>
+              <span className="text-5xl font-bold" style={{ color: C.text }}>$0</span>
+              <span className="text-sm ml-2" style={{ color: C.muted }}>/ month</span>
             </div>
 
             <ul className="space-y-3 mb-8">
               {FREE_FEATURES.map((f) => (
-                <li key={f} className="flex items-start gap-3 text-sm text-gray-300">
-                  <Check className="w-4 h-4 text-purple-400 mt-0.5 flex-shrink-0" />
+                <li key={f} className="flex items-start gap-3 text-sm" style={{ color: C.muted }}>
+                  <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: C.faint }} />
                   {f}
                 </li>
               ))}
@@ -88,40 +99,39 @@ export default function PricingPage() {
 
             <Link
               href="/register"
-              className="flex items-center justify-center gap-2 w-full py-3 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-semibold rounded-xl transition"
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold transition-opacity"
+              style={{ background: C.raised, color: C.text, border: `1px solid ${C.hairline}` }}
             >
-              Get Started Free
+              Get started free
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
           {/* Pro Plan */}
-          <div className="relative bg-gradient-to-br from-orange-900/30 to-purple-900/30 backdrop-blur-xl border border-orange-500/30 rounded-3xl p-8">
-            <div className="absolute top-4 right-4 px-3 py-1 bg-gradient-to-r from-purple-600 to-orange-600 rounded-full text-xs font-bold">
+          <div className="rounded-2xl p-8 relative" style={{ background: C.surface, border: `1px solid ${C.red}` }}>
+            <div className="absolute top-4 right-4 px-2.5 py-1 rounded-md text-xs font-semibold" style={{ background: C.red, color: '#fff' }}>
               POPULAR
             </div>
 
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-orange-500/10 rounded-xl flex items-center justify-center border border-orange-500/20">
-                <Crown className="w-5 h-5 text-orange-400" />
+              <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: C.redDim }}>
+                <Crown className="w-4 h-4" style={{ color: C.red }} />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-white">Pro</h2>
-                <p className="text-xs text-gray-500">For growing businesses</p>
+                <h2 className="text-base font-semibold" style={{ color: C.text }}>Pro</h2>
+                <p className="text-xs" style={{ color: C.muted }}>For growing businesses</p>
               </div>
             </div>
 
             <div className="mb-8">
-              <span className="text-5xl font-black bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">
-                Custom
-              </span>
-              <p className="text-gray-400 text-sm mt-1">Contact us for pricing</p>
+              <span className="text-5xl font-bold" style={{ color: C.red }}>Custom</span>
+              <p className="text-sm mt-1" style={{ color: C.muted }}>Contact us for pricing</p>
             </div>
 
             <ul className="space-y-3 mb-8">
               {PRO_FEATURES.map((f) => (
-                <li key={f} className="flex items-start gap-3 text-sm text-gray-300">
-                  <Check className="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0" />
+                <li key={f} className="flex items-start gap-3 text-sm" style={{ color: C.muted }}>
+                  <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: C.red }} />
                   {f}
                 </li>
               ))}
@@ -129,21 +139,22 @@ export default function PricingPage() {
 
             <Link
               href="/contact"
-              className="flex items-center justify-center gap-2 w-full py-3 bg-gradient-to-r from-purple-600 to-orange-600 hover:shadow-lg hover:shadow-purple-500/30 hover:scale-105 text-white font-semibold rounded-xl transition-all"
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold"
+              style={{ background: C.red, color: '#fff' }}
             >
-              Contact Us
+              Contact us
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
       </main>
 
-      <footer className="border-t border-white/10 mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-gray-500 text-sm">© 2026 CustomBot. All rights reserved.</p>
+      <footer style={{ borderTop: `1px solid ${C.hairline}` }}>
+        <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-sm" style={{ color: C.faint }}>© 2026 CustomBot. All rights reserved.</p>
           <div className="flex gap-6 text-sm">
-            <Link href="/privacy" className="text-gray-500 hover:text-purple-400 transition">Privacy</Link>
-            <Link href="/contact" className="text-gray-500 hover:text-purple-400 transition">Contact</Link>
+            <Link href="/privacy" style={{ color: C.muted }}>Privacy</Link>
+            <Link href="/contact" style={{ color: C.muted }}>Contact</Link>
           </div>
         </div>
       </footer>

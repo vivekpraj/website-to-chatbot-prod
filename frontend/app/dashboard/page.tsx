@@ -450,20 +450,13 @@ export default function DashboardPage() {
   const editTheme = COLOR_THEMES[editSelectedTheme];
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="fixed inset-0 bg-gradient-to-br from-purple-900/20 via-black to-orange-900/20 pointer-events-none" />
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" />
-      <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-pulse delay-700" />
-
+    <div className="min-h-screen" style={{ background: '#0c0e0c', color: '#eaebea' }}>
       {/* Header */}
-      <header className="relative border-b border-white/10 bg-black/50 backdrop-blur-xl">
+      <header style={{ borderBottom: '1px solid rgba(234,235,234,0.08)', background: '#0c0e0c' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-orange-500 rounded-xl flex items-center justify-center">
-              <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">
-              CustomBot
+            <span className="text-xl font-bold" style={{ letterSpacing: '-0.02em' }}>
+              <span style={{ color: '#eaebea' }}>Custom</span><span style={{ color: '#d8323c' }}>Bot</span>
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -493,10 +486,10 @@ export default function DashboardPage() {
         {/* Create Bot Section */}
         {(role === "client" || role === "super_admin") && (
           <div className="mb-12">
-            <div className="bg-gradient-to-br from-purple-900/20 to-orange-900/20 backdrop-blur-xl border border-white/10 rounded-3xl p-5 sm:p-8">
+            <div className="rounded-3xl p-5 sm:p-8" style={{ background: '#161918', border: '1px solid rgba(234,235,234,0.08)' }}>
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-11 h-11 bg-purple-500/10 rounded-xl flex items-center justify-center border border-purple-500/20">
-                  <Plus className="w-5 h-5 text-purple-400" />
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: 'rgba(216,50,60,0.12)', border: '1px solid rgba(216,50,60,0.2)' }}>
+                  <Plus className="w-5 h-5" style={{ color: '#d8323c' }} />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold">Create New Bot</h2>
               </div>
@@ -526,7 +519,7 @@ export default function DashboardPage() {
               )}
 
               {creatingBotId && (
-                <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-6 mb-6">
+                <div className="rounded-xl p-6 mb-6" style={{ background: 'rgba(216,50,60,0.08)', border: '1px solid rgba(216,50,60,0.2)' }}>
                   <div className="flex items-center gap-3 mb-4">
                     <Loader className="w-5 h-5 text-purple-400 animate-spin" />
                     <p className="text-purple-300 font-medium">{PROGRESS_STEPS[progressStep]?.label ?? "Starting..."}</p>
@@ -627,7 +620,7 @@ export default function DashboardPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full bg-gradient-to-r from-purple-600 to-orange-600 text-white py-4 rounded-xl font-semibold hover:shadow-lg hover:shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
+                      className="w-full text-white py-4 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2" style={{ background: '#d8323c' }}
                     >
                       {loading ? <><Loader className="w-5 h-5 animate-spin" />Submitting...</> : <><Plus className="w-5 h-5" />Create Bot</>}
                     </button>
@@ -667,7 +660,7 @@ export default function DashboardPage() {
           )}
 
           {!loadingBots && bots.length === 0 && !creatingBotId && (
-            <div className="bg-gradient-to-br from-purple-900/20 to-orange-900/20 backdrop-blur-xl border border-white/10 rounded-3xl p-12 text-center">
+            <div className="rounded-3xl p-12 text-center" style={{ background: '#161918', border: '1px solid rgba(234,235,234,0.08)' }}>
               <Bot className="w-16 h-16 text-gray-600 mx-auto mb-4" />
               <h3 className="text-xl font-semibold mb-2 text-gray-400">No bots yet</h3>
               <p className="text-gray-500">Create your first bot to get started!</p>
@@ -680,12 +673,12 @@ export default function DashboardPage() {
               return (
                 <div
                   key={bot.bot_id}
-                  className="group bg-gradient-to-br from-purple-900/20 to-orange-900/20 backdrop-blur-xl border border-white/10 rounded-2xl p-5 sm:p-6 hover:border-purple-500/50 transition-all"
+                  className="group rounded-2xl p-5 sm:p-6 transition-all" style={{ background: '#161918', border: '1px solid rgba(234,235,234,0.08)' }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-purple-500/20 to-orange-500/20 rounded-xl flex items-center justify-center border border-purple-500/20">
-                        <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center" style={{ background: 'rgba(216,50,60,0.1)', border: '1px solid rgba(216,50,60,0.2)' }}>
+                        <Bot className="w-5 h-5 sm:w-6 sm:h-6" style={{ color: '#d8323c' }} />
                       </div>
                       <div>
                         <h3 className="font-semibold text-white text-sm sm:text-base">
@@ -750,7 +743,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-purple-500 to-orange-500 rounded-full transition-all duration-700"
+                          className="h-full rounded-full transition-all duration-700" style={{ background: '#d8323c' }}
                           style={{ width: bot.status === "crawling" ? "25%" : bot.status === "embedding" ? "60%" : bot.status === "saving" ? "85%" : "10%" }}
                         />
                       </div>
@@ -872,8 +865,8 @@ export default function DashboardPage() {
         const codes = getEmbedCodes(embedBotId);
         const activeCode = embedTab === "iframe" ? codes.iframe : codes.widget;
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
-            <div className="bg-gray-900 border border-white/10 rounded-3xl w-full max-w-2xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4 py-6">
+            <div className="rounded-3xl w-full max-w-2xl" style={{ background: '#161918', border: '1px solid rgba(234,235,234,0.08)' }}>
               <div className="flex items-center justify-between p-6 border-b border-white/10">
                 <div className="flex items-center gap-3">
                   <Code className="w-5 h-5 text-blue-400" />
@@ -953,8 +946,8 @@ export default function DashboardPage() {
 
       {/* Edit Bot Modal */}
       {editingBot && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4 py-6">
+          <div className="rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto" style={{ background: '#161918', border: '1px solid rgba(234,235,234,0.08)' }}>
             <div className="flex items-center justify-between p-6 sm:p-8 border-b border-white/10">
               <h2 className="text-xl font-bold">Edit Bot Customization</h2>
               <button onClick={() => setEditingBot(null)} className="text-gray-400 hover:text-white transition">
@@ -1053,7 +1046,7 @@ export default function DashboardPage() {
                     <button
                       type="submit"
                       disabled={editLoading}
-                      className="flex-1 bg-gradient-to-r from-purple-600 to-orange-600 text-white py-3 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+                      className="flex-1 text-white py-3 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2" style={{ background: '#d8323c' }}
                     >
                       {editLoading && <Loader className="w-4 h-4 animate-spin" />}
                       {editLoading ? "Saving..." : "Save Changes"}

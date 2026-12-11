@@ -1,15 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import { Menu, X, ArrowRight, Globe, RefreshCw, MessageSquare } from 'lucide-react';
 import { getToken } from '@/lib/auth';
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-});
 
 const C = {
   bg: '#0c0e0c',
@@ -32,7 +25,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className={`${jakarta.className} min-h-screen`} style={{ background: C.bg, color: C.text }}>
+    <div className="min-h-screen" style={{ background: C.bg, color: C.text }}>
 
       {/* Nav */}
       <header

@@ -4,7 +4,18 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { API_BASE_URL } from "@/lib/constants";
 import { removeToken } from "@/lib/auth";
-import { Bot, Sparkles, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, CheckCircle } from "lucide-react";
+import Link from "next/link";
+
+const C = {
+  bg: '#0c0e0c',
+  surface: '#161918',
+  hairline: 'rgba(234,235,234,0.08)',
+  text: '#eaebea',
+  muted: 'rgba(234,235,234,0.45)',
+  red: '#d8323c',
+  redDim: 'rgba(216,50,60,0.12)',
+};
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -45,9 +56,8 @@ export default function RegisterPage() {
       if (!res.ok) { setError(data.detail || "Registration failed"); return; }
 
       removeToken();
-      setSuccess("Account created! Redirecting to login...");
+      setSuccess("Account created! Redirecting to login…");
       setEmail(""); setName(""); setPassword("");
-
       setTimeout(() => router.push("/login"), 2000);
     } catch {
       setError("Something went wrong. Please try again.");
@@ -56,100 +66,104 @@ export default function RegisterPage() {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-black text-white flex items-center justify-center overflow-hidden relative px-4">
-      <div className="fixed inset-0 bg-gradient-to-br from-purple-900/20 via-black to-orange-900/20 pointer-events-none" />
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" />
-      <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-pulse delay-700" />
+  const inputStyle = {
+    width: '100%',
+    background: C.bg,
+    border: `1px solid ${C.hairline}`,
+    borderRadius: '10px',
+    padding: '12px 16px',
+    color: C.text,
+    fontSize: '14px',
+    outline: 'none',
+  };
 
-      <div className="relative w-full max-w-md">
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-orange-500 rounded-xl flex items-center justify-center">
-            <Bot className="w-7 h-7 text-white" />
-          </div>
-          <span className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">
-            CustomBot
-          </span>
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4 py-12" style={{ background: C.bg, color: C.text }}>
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-block mb-6 text-xl font-bold" style={{ letterSpacing: '-0.02em' }}>
+            <span style={{ color: C.text }}>Custom</span><span style={{ color: C.red }}>Bot</span>
+          </Link>
+          <h1 className="text-2xl font-bold mb-1" style={{ color: C.text }}>Create your account</h1>
+          <p className="text-sm" style={{ color: C.muted }}>Free to start. No credit card needed.</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-900/20 to-orange-900/20 backdrop-blur-xl border border-white/10 rounded-3xl p-8">
-          <h1 className="text-3xl font-bold mb-2 text-center">Create Account</h1>
-          <p className="text-gray-400 text-center mb-8">Join thousands of businesses automating support</p>
-
+        <div className="rounded-2xl p-8" style={{ background: C.surface, border: `1px solid ${C.hairline}` }}>
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl mb-6 text-sm">
+            <div className="px-4 py-3 rounded-xl mb-5 text-sm" style={{ background: C.redDim, border: `1px solid rgba(216,50,60,0.25)`, color: C.red }}>
               {error}
             </div>
           )}
-
           {success && (
-            <div className="bg-green-500/10 border border-green-500/20 text-green-400 px-4 py-3 rounded-xl mb-6 text-sm flex items-center gap-2">
-              <Sparkles className="w-4 h-4 flex-shrink-0" />
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl mb-5 text-sm" style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)', color: '#4ade80' }}>
+              <CheckCircle className="w-4 h-4 shrink-0" />
               {success}
             </div>
           )}
 
-          <form onSubmit={handleRegister} className="space-y-5" noValidate>
+          <form onSubmit={handleRegister} className="space-y-4" noValidate>
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: C.muted }}>Full Name</label>
               <input
                 type="text"
-                placeholder="Enter your full name"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition"
+                placeholder="Your name"
+                style={inputStyle}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: C.muted }}>Email</label>
               <input
                 type="email"
                 placeholder="you@company.com"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition"
+                style={inputStyle}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: C.muted }}>Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="At least 8 characters"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-12 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition"
+                  style={{ ...inputStyle, paddingRight: '44px' }}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition"
+                  className="absolute right-3 top-1/2 -translate-y-1/2"
+                  style={{ color: C.muted }}
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               {password && password.length < 8 && (
-                <p className="text-xs text-orange-400 mt-1">{8 - password.length} more characters needed</p>
+                <p className="text-xs mt-1" style={{ color: C.red }}>{8 - password.length} more characters needed</p>
               )}
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-purple-600 to-orange-600 text-white py-4 rounded-xl font-semibold hover:shadow-lg hover:shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-[1.02]"
+              className="w-full py-3 rounded-xl font-semibold text-sm"
+              style={{ background: C.red, color: '#fff', opacity: loading ? 0.6 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
             >
-              {loading ? "Creating account..." : "Create Account"}
+              {loading ? "Creating account…" : "Create Account"}
             </button>
           </form>
 
-          <p className="text-center text-sm text-gray-400 mt-6">
+          <p className="text-center text-sm mt-6" style={{ color: C.muted }}>
             Already have an account?{" "}
-            <a href="/login" className="text-purple-400 hover:text-purple-300 font-medium transition">
+            <Link href="/login" className="font-medium" style={{ color: C.red }}>
               Sign in
-            </a>
+            </Link>
           </p>
         </div>
       </div>
