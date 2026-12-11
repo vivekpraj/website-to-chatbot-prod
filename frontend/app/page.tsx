@@ -40,9 +40,23 @@ export default function LandingPage() {
         style={{ background: 'rgba(12,14,12,0.92)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${C.hairline}` }}
       >
         <div className="max-w-7xl mx-auto px-8 md:px-16 py-4 flex items-center justify-between">
-          <span className="text-base font-semibold tracking-tight" style={{ color: C.text }}>
-            CustomBot
-          </span>
+          <div className="flex items-center gap-2.5">
+            <svg width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="48" height="48" rx="11" fill="#161918"/>
+              <rect x="7" y="15" width="13" height="3" rx="1.5" fill="#d8323c"/>
+              <rect x="7" y="21" width="9" height="2" rx="1" fill="#1e2220"/>
+              <rect x="7" y="25" width="11" height="2" rx="1" fill="#1e2220"/>
+              <line x1="22" y1="17" x2="27" y2="17" stroke="#eaebea" strokeWidth="2" strokeLinecap="round"/>
+              <polyline points="24.5,14.5 27.5,17 24.5,19.5" stroke="#eaebea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+              <path d="M30 12 H41 C42.1 12 43 12.9 43 14 V22 C43 23.1 42.1 24 41 24 H36 L33 27 V24 H30 C28.9 24 28 23.1 28 22 V14 C28 12.9 28.9 12 30 12Z" fill="#d8323c"/>
+              <circle cx="33" cy="18" r="1.4" fill="#eaebea"/>
+              <circle cx="37.5" cy="18" r="1.4" fill="#eaebea" fillOpacity="0.65"/>
+              <circle cx="42" cy="18" r="1.4" fill="#eaebea" fillOpacity="0.3"/>
+            </svg>
+            <span className="text-base font-semibold tracking-tight" style={{ color: C.text }}>
+              CustomBot
+            </span>
+          </div>
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-7">
