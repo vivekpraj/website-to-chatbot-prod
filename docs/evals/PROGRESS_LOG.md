@@ -417,6 +417,21 @@ Discussion complete — implemented in Session 10
 - Re-crawl ALL bots — chunk size changed from 220 → 300 words, existing vectors are stale
 - Use the new Retrain button to do this with one click per bot
 
+#### Bug Fixes (also Session 10)
+
+**Bug 1 — `delete_collection` not awaited (silent data corruption)**
+- `bots.py` line 233 (refresh) and line 390 (delete bot) called `delete_collection(bot_id)` without `await`
+- Effect: old Qdrant vectors never deleted on retrain — stale/incompatible vectors piled up
+- Fix: added `await` in both callsites
+
+**Bug 2 — Playwright fallback threshold too low**
+- Fallback only triggered if cheerio returned zero results (`if not results:`)
+- SPAs return a JS shell (~88 chars) which passed the `> 50` char check — playwright never triggered
+- Fix: added `_is_thin_crawl()` check — triggers playwright if only 1 page AND total chars < 500
+- Also added `spa_mode` param to `crawl_website()` for future per-bot SPA toggle (defaults to False)
+- NOTE: Full per-bot SPA toggle NOT yet implemented — pending: models.py column, DB migration, schema changes, router wiring, frontend toggle
+- Auto-detect is sufficient for most SPAs (covers Shivam Electronics case)
+
 #### Retrain Button (also implemented in Session 10)
 - Backend: `POST /bots/{bot_id}/refresh` already existed (full re-crawl pipeline)
 - Frontend: Added "Retrain" button to bot card action bar in `frontend/app/dashboard/page.tsx`

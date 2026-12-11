@@ -230,7 +230,7 @@ async def refresh_bot(
 
     try:
         # 3️⃣ Clear existing Qdrant collection
-        delete_collection(bot_id)
+        await delete_collection(bot_id)
 
         # 4️⃣ Crawl website again
         page_texts = crawl_website(website_url, max_pages=10)
@@ -387,7 +387,7 @@ async def delete_bot(
         raise HTTPException(status_code=403, detail="Not allowed to delete this bot")
 
     try:
-        delete_collection(bot_id)
+        await delete_collection(bot_id)
     except Exception:
         logger.warning(f"Could not delete Qdrant collection for bot {bot_id}")
 
