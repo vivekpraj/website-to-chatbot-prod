@@ -19,9 +19,6 @@ OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
 # Fallback: Nemotron 3.5 Super VL — #2 free model on OpenRouter (3.2T tokens/week, 120B MoE)
 OPENROUTER_FALLBACK_MODEL = "nvidia/nemotron-3.5-super-vl:free"
 
-# Keep for backward compat with health.py import
-GROQ_MODEL = None
-
 
 async def _call_openrouter(system_prompt: str, user_message: str, model: str) -> str:
     headers = {

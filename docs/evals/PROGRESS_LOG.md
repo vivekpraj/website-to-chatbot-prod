@@ -498,6 +498,12 @@ Discussion complete — implemented in Session 10
 - admin/page.tsx, admin/users, admin/bots, admin/analytics, admin/evals: full rewrite to brand palette
 - chat/[botId]/page.tsx: intentionally left — uses dynamic bot owner colors (by design)
 
+#### Health check fix — cron timeout
+- `app/routers/health.py`: rewrote sequential checks as parallel `asyncio.gather` — was running 5+ blocking HTTP calls one after another; fallback LLM took 35s alone, exceeding cron job timeout; now all 7 checks run concurrently, worst-case time = slowest single check (20s cap)
+
+#### Dead code removal
+- `app/services/ai_client.py`: deleted `GROQ_MODEL = None` — comment claimed it was needed for backward compat with health.py but nothing imports it anywhere
+
 #### Build fix
 - dashboard/page.tsx line 746: duplicate `style` prop on progress bar div — merged `background` and `width` into single style object
 
